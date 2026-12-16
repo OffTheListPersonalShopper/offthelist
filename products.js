@@ -197,12 +197,14 @@ function addProduct(product) {
   });
 }
 
-async function loadProducts(options = {}) {
-  const { silent = false } = options;
-  const previousProducts = PRODUCTS;
-  const previousIndex = PRODUCT_INDEX;
+// Copia del último catálogo guardada en el navegador, para mostrar los
+// productos al instante en la siguiente visita mientras se trae la
+// versión actualizada del Sheet.
+const CATALOG_CACHE_KEY = "otl_catalog_v1";
+const CATALOG_CACHE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 días
 
-  PRODUCTS = {
+function emptyCatalog() {
+  return {
     ropa: [],
     calzado: [],
     accesorios: [],
@@ -212,13 +214,61 @@ async function loadProducts(options = {}) {
     "entrega-inmediata": [],
     promociones: [],
   };
-  PRODUCT_INDEX = {};
+}
 
+function buildCatalog(products) {
+  PRODUCTS = emptyCatalog();
+  PRODUCT_INDEX = {};
+  products.forEach((product) => {
+    if (!product.id || !product.category) return;
+    if (String(product.active).toLowerCase() === "no") return;
+
+    addProduct(product);
+  });
+}
+
+function saveCatalogCache(products) {
+  try {
+    localStorage.setItem(
+      CATALOG_CACHE_KEY,
+      JSON.stringify({ savedAt: Date.now(), products }),
+    );
+  } catch (error) {
+    // Sin espacio o almacenamiento bloqueado: la página sigue funcionando.
+  }
+}
+
+function loadCatalogCache() {
+  try {
+    const cached = JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY));
+    if (
+      !cached ||
+      !Array.isArray(cached.products) ||
+      Date.now() - cached.savedAt > CATALOG_CACHE_MAX_AGE
+    ) {
+      return false;
+    }
+    buildCatalog(cached.products);
+    catalogStatus = "ok";
+    hasLoadedOnce = true;
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
+async function loadProducts(options = {}) {
+  const { silent = false } = options;
+  const previousProducts = PRODUCTS;
+  const previousIndex = PRODUCT_INDEX;
+
+  // El catálogo actual (por ejemplo, el guardado en el navegador) se
+  // sigue mostrando hasta que llegan los datos nuevos.
   if (
     !SHEET_JSON_URL.trim() ||
     SHEET_JSON_URL.includes("PON_AQUI_TU_ID_DE_IMPLEMENTACION")
   ) {
-    DEMO_PRODUCTS.forEach(addProduct);
+    buildCatalog(DEMO_PRODUCTS);
     catalogStatus = "ok";
     hasLoadedOnce = true;
     return;
@@ -239,12 +289,8 @@ async function loadProducts(options = {}) {
     const data = await response.json();
     const products = Array.isArray(data.products) ? data.products : [];
 
-    products.forEach((product) => {
-      if (!product.id || !product.category) return;
-      if (String(product.active).toLowerCase() === "no") return;
-
-      addProduct(product);
-    });
+    buildCatalog(products);
+    saveCatalogCache(products);
 
     catalogStatus = "ok";
   } catch (error) {
@@ -252,9 +298,11 @@ async function loadProducts(options = {}) {
     // Si ya habíamos cargado el catálogo antes (por ejemplo, en un
     // refresco automático que falló), no borramos lo que el usuario
     // ya estaba viendo: solo marcamos el error para el próximo render.
+    // Si ya había productos (del caché o de una carga anterior), se
+    // siguen mostrando en vez del mensaje de error.
     PRODUCTS = previousProducts;
     PRODUCT_INDEX = previousIndex;
-    catalogStatus = "error";
+    catalogStatus = Object.keys(previousIndex).length ? "ok" : "error";
   } finally {
     hasLoadedOnce = true;
   }
@@ -389,6 +437,51 @@ const SHARE_ICON_SVG = `
   </svg>
 `;
 
+// Datos estructurados (schema.org) con los productos de la categoría,
+// para que Google pueda mostrarlos con precio en los resultados.
+function updateStructuredData() {
+  const category = document.body.dataset.category;
+  const items = (PRODUCTS[category] || []).slice(0, 60);
+  let tag = document.getElementById("productsJsonLd");
+
+  if (!items.length) {
+    tag?.remove();
+    return;
+  }
+
+  const pageUrl = window.location.href.split(/[?#]/)[0];
+  const data = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: items.map((product, index) => {
+      const entry = {
+        "@type": "Product",
+        name: product.name,
+        url: `${pageUrl}?producto=${encodeURIComponent(product.id)}`,
+        offers: {
+          "@type": "Offer",
+          price: product.price,
+          priceCurrency: "COP",
+          availability: product.stock
+            ? "https://schema.org/InStock"
+            : "https://schema.org/OutOfStock",
+        },
+      };
+      if (product.desc) entry.description = product.desc;
+      if (product.img) entry.image = new URL(product.img, pageUrl).href;
+      return { "@type": "ListItem", position: index + 1, item: entry };
+    }),
+  };
+
+  if (!tag) {
+    tag = document.createElement("script");
+    tag.type = "application/ld+json";
+    tag.id = "productsJsonLd";
+    document.head.appendChild(tag);
+  }
+  tag.textContent = JSON.stringify(data);
+}
+
 function renderProducts() {
   const grid = document.getElementById("productGrid");
 
@@ -447,6 +540,7 @@ function renderProducts() {
   }
 
   renderProductCount(products.length);
+  updateStructuredData();
 
   grid.innerHTML = products
     .map((product) => {
@@ -896,16 +990,31 @@ function maybeOpenDeepLinkedProduct() {
   deepLinkHandled = true;
 }
 
-window.PRODUCTS_READY = loadProducts();
+// Si hay un catálogo guardado de una visita anterior, la página arranca
+// con él al instante y la versión del Sheet llega por detrás.
+const hasCachedCatalog = loadCatalogCache();
+const freshCatalog = loadProducts();
+window.PRODUCTS_READY = hasCachedCatalog ? Promise.resolve() : freshCatalog;
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // Muestra el skeleton de inmediato en vez de esperar a que
-  // termine la primera carga del catálogo.
+  // Muestra el catálogo guardado o el skeleton de inmediato en vez de
+  // esperar a que termine la primera carga.
   renderProducts();
 
   await window.PRODUCTS_READY;
   setupCatalog();
   maybeOpenDeepLinkedProduct();
+
+  if (hasCachedCatalog) {
+    await freshCatalog;
+    renderProducts();
+    if (typeof renderCart === "function") {
+      renderCart();
+    }
+    if (!deepLinkHandled) {
+      maybeOpenDeepLinkedProduct();
+    }
+  }
 });
 
 setInterval(async () => {

@@ -587,19 +587,6 @@ function injectCart() {
     }
   });
 
-  const menuToggle = document.getElementById("menuToggle");
-  const navigation = document.querySelector(".main-nav");
-
-  menuToggle?.addEventListener("click", () => {
-    navigation?.classList.toggle("open");
-  });
-
-  navigation?.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => {
-      navigation.classList.remove("open");
-    });
-  });
-
   const whatsappButton = document.createElement("a");
   whatsappButton.className = "fab-wa";
   whatsappButton.href = `https://wa.me/${WHATSAPP_NUMBER}`;
@@ -615,7 +602,26 @@ function injectCart() {
   document.body.appendChild(whatsappButton);
 }
 
+// El menú del celular funciona de inmediato, sin esperar al catálogo.
+function setupMenu() {
+  const menuToggle = document.getElementById("menuToggle");
+  const navigation = document.querySelector(".main-nav");
+
+  menuToggle?.addEventListener("click", () => {
+    const open = navigation?.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+
+  navigation?.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      navigation.classList.remove("open");
+      menuToggle?.setAttribute("aria-expanded", "false");
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+  setupMenu();
   await window.PRODUCTS_READY;
   injectCart();
 });

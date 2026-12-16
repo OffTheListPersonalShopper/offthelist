@@ -1,5 +1,3 @@
-@import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap");
-
 :root {
   --cream: #fbf6ef;
   --blush: #eedfc8;
@@ -171,12 +169,29 @@ h4 {
 }
 
 .disabled-link {
-  opacity: 0.5;
+  opacity: 0.7;
   cursor: not-allowed;
 }
 
 .main-nav .disabled-link:hover {
   color: var(--ink-soft);
+}
+
+.soon-tag {
+  margin-left: 4px;
+  padding: 2px 7px;
+  border: 1px solid var(--blush);
+  border-radius: 999px;
+  color: var(--mauve-dark);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+#catalogo {
+  scroll-margin-top: 90px;
 }
 
 .cat-card.disabled-link:hover {
@@ -1663,5 +1678,71 @@ body.sg-modal-locked {
   .sg-cookie-actions .btn {
     flex: 1;
     text-align: center;
+  }
+}
+/* Página 404 */
+.not-found {
+  min-height: 70vh;
+  text-align: center;
+}
+.not-found-logo {
+  width: 150px;
+  height: auto;
+  margin: 0 auto 18px;
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+}
+
+/* En el menú de escritorio no cabe la etiqueta "Pronto": se ve en el
+   menú del celular y en el pie de página. */
+@media (min-width: 901px) {
+  .main-nav .soon-tag {
+    display: none;
+  }
+}
+
+/* Enlaces del pie de página con área de toque cómoda en celular. */
+@media (max-width: 560px) {
+  .footer-grid a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+  }
+}
+
+/* Cabecera en celulares angostos: ícono y nombre más compactos. */
+@media (max-width: 420px) {
+  .nav-wrap {
+    gap: 10px;
+  }
+  .brand {
+    gap: 6px;
+  }
+  .brand-logo {
+    height: 36px;
+  }
+  .brand-wordmark {
+    font-size: 1.02rem;
+    letter-spacing: 0.07em;
+  }
+}
+@media (max-width: 340px) {
+  .brand-wordmark {
+    display: none;
+  }
+}
+
+/* Enlaces de texto en las tarjetas de promociones: área de toque cómoda. */
+.promo-card a:not(.btn) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Escritorio pequeño: menú un poco más junto para que quepa completo. */
+@media (min-width: 901px) and (max-width: 1100px) {
+  .main-nav {
+    gap: 16px;
   }
 }
