@@ -83,6 +83,21 @@ function formatCOP(value) {
   return `$${rounded.toLocaleString("es-CO")}`;
 }
 
+// Cambia una foto de multimedia/ por su versión WebP liviana (ver
+// image-manifest.js). Si la foto no tiene versión WebP, por ejemplo
+// una recién agregada al Sheet, se usa la original tal cual.
+function optimizedImg(path) {
+  const value = String(path || "").trim();
+  if (!value || typeof IMAGE_WEBP === "undefined") return value;
+  let key = value.replace(/^\.?\//, "");
+  try {
+    key = decodeURI(key);
+  } catch (error) {
+    // Ruta con "%" suelto: se deja como está.
+  }
+  return IMAGE_WEBP[key] || value;
+}
+
 function escapeHtml(value) {
   return String(value || "")
     .replace(/&/g, "&amp;")
@@ -145,7 +160,7 @@ function addProduct(product) {
     hasSizePricing,
     sizePrices,
     originalPrice: onSale ? originalPrice : 0,
-    img: product.img || "",
+    img: optimizedImg(product.img),
     stock: String(product.stock || "").toLowerCase() !== "no",
     sizes,
     // Variantes tipo color/olor/sabor. Formato en el Sheet:
@@ -159,7 +174,7 @@ function addProduct(product) {
           .filter(Boolean)
           .map((entry) => {
             const [name, img] = entry.split("|").map((part) => part.trim());
-            return { name, img: img || "" };
+            return { name, img: optimizedImg(img) };
           })
       : [],
   };
@@ -440,7 +455,7 @@ function renderProducts() {
       const desc = escapeHtml(product.desc);
 
       const image = product.img
-        ? `<img src="${escapeHtml(product.img)}" alt="${name}">`
+        ? `<img src="${escapeHtml(product.img)}" alt="${name}" loading="lazy" decoding="async">`
         : `<span class="initial">${name.charAt(0)}</span>`;
 
       const sizePlaceholder = product.hasSizePricing
