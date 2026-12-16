@@ -347,7 +347,7 @@ function renderCart() {
   if (!validLines.length) {
     itemsElement.innerHTML = `
       <div class="cart-empty">
-        <img src="multimedia/marca/logo.webp" alt="Off the List" class="cart-empty-logo">
+        <img src="multimedia/marca/logo-circulo.webp" alt="Off the List" class="cart-empty-logo">
         <p>Tu carrito está vacío.<br>Agrega tus productos favoritos.</p>
       </div>
     `;
