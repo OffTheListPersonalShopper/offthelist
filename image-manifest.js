@@ -1,5 +1,5 @@
 // Generado automáticamente: versión WebP optimizada de cada imagen de multimedia/.
-// Si agregas fotos nuevas, vuelve a generar este archivo.
+// Si agregas fotos nuevas, ejecuta: python herramientas/optimizar-imagenes.py .
 const IMAGE_WEBP = {
   "multimedia/belleza/agua-coco.jpg": "multimedia/belleza/agua-coco.webp",
   "multimedia/belleza/amber-nights.jpg": "multimedia/belleza/amber-nights.webp",
