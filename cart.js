@@ -347,7 +347,7 @@ function renderCart() {
   if (!validLines.length) {
     itemsElement.innerHTML = `
       <div class="cart-empty">
-        <img src="multimedia/logo.jpg" alt="Sweet Girl" class="cart-empty-logo">
+        <img src="multimedia/logo.webp" alt="Off the List" class="cart-empty-logo">
         <p>Tu carrito está vacío.<br>Agrega tus productos favoritos.</p>
       </div>
     `;
@@ -452,7 +452,7 @@ function sendCartToWhatsApp() {
 
   if (!cart.length) return;
 
-  let message = "Hola Sweet Girl ✨ quiero consultar por este pedido:\n\n";
+  let message = "Hola Off the List ✨ quiero consultar por este pedido:\n\n";
 
   cart.forEach((line) => {
     const product = findProduct(line.id);

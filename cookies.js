@@ -1,5 +1,5 @@
 /* ============================================================
-   AVISO DE COOKIES · Sweet Girl
+   AVISO DE COOKIES · Off the List
    Muestra una barra inferior la primera vez que alguien visita
    el sitio y recuerda su elección (aceptar / rechazar) en
    localStorage para no volver a preguntar.

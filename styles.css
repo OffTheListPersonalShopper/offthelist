@@ -1,34 +1,34 @@
 @import url("https://fonts.googleapis.com/css2?family=Beau+Rivage&family=Cormorant+Garamond:wght@500;600&family=Jost:wght@300;400;500;600&display=swap");
 
 :root {
-  --cream: #fffaf8;
-  --blush: #f8dfe7;
-  --blush-soft: #fff0f5;
-  --rose: #df98ad;
-  --mauve-dark: #82435a;
-  --ink: #302127;
-  --ink-soft: #76626a;
-  --gold: #d3a35d;
+  --cream: #fbf6ef;
+  --blush: #eedfc8;
+  --blush-soft: #f6ecdd;
+  --rose: #cfa86f;
+  --mauve-dark: #8a6233;
+  --ink: #3a2a1b;
+  --ink-soft: #7a6550;
+  --gold: #c09356;
   --white: #fff;
   --rose-gold: linear-gradient(
     135deg,
-    #f8ece8 0%,
-    #f0d4cd 28%,
-    #ddb0ab 55%,
-    #c99490 78%,
-    #e8cac2 100%
+    #f7ecdc 0%,
+    #ecd5ad 28%,
+    #d4ae73 55%,
+    #b8894b 78%,
+    #e8cfa2 100%
   );
   --rose-gold-soft: radial-gradient(
     circle,
-    rgba(243, 217, 211, 0.9) 0%,
-    rgba(236, 203, 196, 0.5) 45%,
-    rgba(236, 203, 196, 0) 72%
+    rgba(240, 224, 196, 0.9) 0%,
+    rgba(233, 207, 163, 0.5) 45%,
+    rgba(233, 207, 163, 0) 72%
   );
   --display: "Cormorant Garamond", serif;
   --script: "Beau Rivage", cursive;
   --body: "Jost", sans-serif;
   --radius: 22px;
-  --shadow: 0 16px 38px -20px rgba(48, 33, 39, 0.35);
+  --shadow: 0 16px 38px -20px rgba(58, 42, 27, 0.35);
 }
 
 * {
@@ -76,7 +76,7 @@ h4 {
   top: 0;
   z-index: 40;
   border-bottom: 1px solid var(--blush);
-  background: rgba(255, 250, 248, 0.92);
+  background: rgba(251, 246, 239, 0.92);
   backdrop-filter: blur(12px);
 }
 
@@ -104,17 +104,19 @@ h4 {
 }
 
 .brand-logo {
-  height: 40px;
+  height: 60px;
   width: auto;
+  mix-blend-mode: multiply;
 }
 .footer-brand-logo {
-  height: 58px;
+  height: 110px;
   margin-bottom: 6px;
 }
 .cart-empty-logo {
-  height: 70px;
+  height: 110px;
   width: auto;
   margin: 0 auto 12px;
+  mix-blend-mode: multiply;
 }
 
 .brand span,
@@ -244,7 +246,7 @@ h4 {
 .btn-primary {
   background: var(--rose-gold);
   color: var(--ink);
-  box-shadow: 0 10px 24px -14px rgba(185, 146, 148, 0.7);
+  box-shadow: 0 10px 24px -14px rgba(184, 137, 75, 0.6);
 }
 .btn-primary:hover {
   background: var(--mauve-dark);
@@ -283,7 +285,7 @@ h4 {
   width: 760px;
   height: 550px;
   border-radius: 50%;
-  background: radial-gradient(circle, #f3d9d3, #eccbc4 45%, transparent 72%);
+  background: radial-gradient(circle, #f0e0c4, #e9cfa3 45%, transparent 72%);
   content: "";
   transform: translateX(-50%);
   z-index: -1;
@@ -420,7 +422,7 @@ h4 {
     box-shadow 0.2s;
 }
 .cat-card:hover {
-  box-shadow: 0 20px 35px -20px rgba(48, 33, 39, 0.48);
+  box-shadow: 0 20px 35px -20px rgba(58, 42, 27, 0.48);
   transform: translateY(-6px);
 }
 
@@ -484,7 +486,7 @@ h4 {
   font-size: clamp(1.8rem, 3vw, 2.4rem);
 }
 .promo-main p {
-  color: #f2dce4;
+  color: #ecdcc3;
 }
 .promo-main .btn {
   background: var(--white);
@@ -533,7 +535,7 @@ h4 {
 }
 .info-item p {
   margin: 0;
-  color: #e3dadd;
+  color: #e6dccd;
   font-size: 0.9rem;
 }
 
@@ -825,7 +827,7 @@ h4 {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgba(48, 33, 39, 0.45);
+  background: rgba(58, 42, 27, 0.45);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s;
@@ -846,7 +848,7 @@ h4 {
   width: min(410px, 92vw);
   height: 100dvh;
   background: var(--cream);
-  box-shadow: -18px 0 36px rgba(48, 33, 39, 0.22);
+  box-shadow: -18px 0 36px rgba(58, 42, 27, 0.22);
   transform: translateX(105%);
   transition: transform 0.28s;
 }
@@ -1126,7 +1128,7 @@ h4 {
   z-index: 80;
   display: grid;
   place-items: center;
-  background: rgba(48, 33, 39, 0.5);
+  background: rgba(58, 42, 27, 0.5);
   padding: 20px;
 }
 .confirm-box {
@@ -1334,7 +1336,7 @@ h4 {
   z-index: 90;
   display: grid;
   place-items: center;
-  background: rgba(48, 33, 39, 0.6);
+  background: rgba(58, 42, 27, 0.6);
   padding: 20px;
   opacity: 0;
   pointer-events: none;

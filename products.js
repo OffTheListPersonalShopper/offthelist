@@ -139,7 +139,7 @@ function addProduct(product) {
 
   const item = {
     id: String(product.id),
-    name: product.name || "Producto Sweet Girl",
+    name: product.name || "Producto Off the List",
     desc: product.desc || "",
     price,
     hasSizePricing,
@@ -665,7 +665,7 @@ async function shareProduct(id) {
 
   const url = buildProductShareUrl(id);
   const shareData = {
-    title: `${product.name} | Sweet Girl`,
+    title: `${product.name} | Off the List`,
     text: product.desc ? `${product.name} - ${product.desc}` : product.name,
     url,
   };
