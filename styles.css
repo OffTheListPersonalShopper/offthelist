@@ -1967,3 +1967,30 @@ body.sg-modal-locked {
     transition: none;
   }
 }
+
+/* Portada: ¿Cómo pedir? */
+.how-to {
+  padding-top: 40px;
+}
+.how-to-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.how-to-steps .trust-card > span {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 14px;
+  place-items: center;
+  border: 1px solid var(--rose);
+  border-radius: 50%;
+  font-size: 1.6rem;
+  line-height: 1;
+}
+.how-to-steps a {
+  color: var(--mauve-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
