@@ -484,7 +484,47 @@ function updateStructuredData() {
   tag.textContent = JSON.stringify(data);
 }
 
+// Portada: carrusel con productos de entrega inmediata disponibles.
+// Cada tarjeta abre el producto en su página de categoría.
+function renderHomeHighlights() {
+  const track = document.getElementById("homeHighlights");
+  if (!track || !hasLoadedOnce) return;
+
+  const items = (PRODUCTS["entrega-inmediata"] || [])
+    .filter((product) => product.stock)
+    .slice(0, 10);
+  const section = track.closest("section");
+
+  if (!items.length) {
+    if (section) section.hidden = true;
+    return;
+  }
+  if (section) section.hidden = false;
+
+  track.innerHTML = items
+    .map((product) => {
+      const name = escapeHtml(product.name);
+      const image = product.img
+        ? `<img src="${escapeHtml(product.img)}" alt="" loading="lazy" decoding="async">`
+        : `<span class="initial">${name.charAt(0)}</span>`;
+      const oldPrice = product.originalPrice
+        ? `<span class="price-original">${formatCOP(product.originalPrice)}</span>`
+        : "";
+      return `
+        <a class="highlight-card" href="entrega-inmediata.html?producto=${encodeURIComponent(product.id)}">
+          <div class="product-media">${image}</div>
+          <div class="highlight-body">
+            <h3>${name}</h3>
+            <p class="price-wrap">${oldPrice}<span class="price">${formatCOP(product.price)}</span></p>
+          </div>
+        </a>
+      `;
+    })
+    .join("");
+}
+
 function renderProducts() {
+  renderHomeHighlights();
   const grid = document.getElementById("productGrid");
 
   if (!grid) return;

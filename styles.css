@@ -1746,3 +1746,85 @@ body.sg-modal-locked {
     gap: 16px;
   }
 }
+
+/* Portada: carrusel "Listos para entregar" */
+.highlights {
+  padding: 20px 0 70px;
+}
+.highlight-track {
+  display: grid;
+  grid-auto-columns: minmax(200px, 1fr);
+  grid-auto-flow: column;
+  gap: 18px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 2px;
+  padding: 4px 2px 16px;
+  min-height: 320px;
+}
+.highlight-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--blush);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  text-decoration: none;
+  scroll-snap-align: start;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.highlight-card:hover {
+  transform: translateY(-2px);
+}
+.highlight-card:focus-visible {
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 3px;
+}
+.highlight-card .product-media img {
+  transition: transform 0.3s ease;
+}
+.highlight-card:hover .product-media img {
+  transform: scale(1.03);
+}
+.highlight-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 14px 16px 16px;
+}
+.highlight-body h3 {
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+.highlight-body .price-wrap {
+  margin: 0;
+}
+.highlight-body .price {
+  font-size: 1.25rem;
+}
+.highlight-more {
+  margin: 22px 0 0;
+  text-align: center;
+}
+@media (min-width: 1000px) {
+  .highlight-track {
+    grid-auto-columns: calc((100% - 4 * 18px) / 5);
+  }
+}
+@media (max-width: 560px) {
+  .highlight-track {
+    grid-auto-columns: 62%;
+    gap: 14px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .highlight-card,
+  .highlight-card .product-media img {
+    transition: none;
+  }
+}
