@@ -740,6 +740,14 @@ h4 {
   background: var(--mauve-dark);
   color: white;
 }
+.add-btn.order-btn {
+  border-color: var(--mauve-dark);
+  color: var(--mauve-dark);
+}
+.add-btn.order-btn:hover {
+  background: var(--mauve-dark);
+  color: white;
+}
 .add-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;

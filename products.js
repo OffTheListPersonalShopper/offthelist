@@ -732,14 +732,24 @@ function renderProducts() {
                     : formatCOP(product.price)
                 }</span>
               </span>
-              <button
+              ${
+                product.stock
+                  ? `<button
                 class="add-btn"
                 data-id="${id}"
-                ${product.stock ? "" : "disabled"}
                 onclick="event.stopPropagation(); addProductFromCard('${id}')"
               >
-                ${product.stock ? "Agregar" : "Agotado"}
-              </button>
+                Agregar
+              </button>`
+                  : `<button
+                type="button"
+                class="add-btn order-btn"
+                aria-label="Pedir ${name} por encargo por WhatsApp"
+                onclick="event.stopPropagation(); requestSoldOutProduct('${id}')"
+              >
+                Pedir por encargo
+              </button>`
+              }
             </div>
           </div>
         </article>
@@ -878,6 +888,25 @@ function showSgToast(message) {
   showSgToast._timer = setTimeout(() => {
     toast.classList.remove("sg-toast-show");
   }, 2200);
+}
+
+// Producto agotado: en vez de un botón muerto, abre WhatsApp para
+// pedirlo por encargo (como personal shopper se puede volver a traer).
+function requestSoldOutProduct(id) {
+  const product = PRODUCT_INDEX[id];
+  if (!product) return;
+  const url = new URL(window.location.href);
+  url.search = "";
+  url.hash = "";
+  url.searchParams.set("producto", product.id);
+  const message =
+    `Hola Off the List ✨ Me interesa "${product.name}", que aparece agotado. ` +
+    `¿Me lo pueden conseguir por encargo?\n${url.toString()}`;
+  window.open(
+    `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
+    "_blank",
+    "noopener",
+  );
 }
 
 async function shareProduct(id) {
@@ -1039,10 +1068,13 @@ function openProductModal(id) {
     sizeWrap.innerHTML = "";
   }
 
-  addBtn.disabled = !product.stock;
-  addBtn.textContent = product.stock ? "Agregar" : "Agotado";
+  addBtn.disabled = false;
+  addBtn.classList.toggle("order-btn", !product.stock);
+  addBtn.textContent = product.stock ? "Agregar" : "Pedir por encargo";
   addBtn.dataset.id = product.id;
-  addBtn.onclick = () => addProductFromModal(product.id);
+  addBtn.onclick = product.stock
+    ? () => addProductFromModal(product.id)
+    : () => requestSoldOutProduct(product.id);
 
   shareBtn.onclick = () => shareProduct(product.id);
 
