@@ -502,29 +502,99 @@ function renderHomeHighlights() {
   if (section) section.hidden = false;
 
   track.innerHTML = items
-    .map((product) => {
-      const name = escapeHtml(product.name);
-      const image = product.img
-        ? `<img src="${escapeHtml(product.img)}" alt="" loading="lazy" decoding="async">`
-        : `<span class="initial">${name.charAt(0)}</span>`;
-      const oldPrice = product.originalPrice
-        ? `<span class="price-original">${formatCOP(product.originalPrice)}</span>`
-        : "";
-      return `
-        <a class="highlight-card" href="entrega-inmediata.html?producto=${encodeURIComponent(product.id)}">
-          <div class="product-media">${image}</div>
-          <div class="highlight-body">
-            <h3>${name}</h3>
-            <p class="price-wrap">${oldPrice}<span class="price">${formatCOP(product.price)}</span></p>
-          </div>
-        </a>
-      `;
-    })
+    .map((product) => compactProductCard(product, "entrega-inmediata"))
     .join("");
 }
 
+function compactProductCard(product, category) {
+  const name = escapeHtml(product.name);
+  const image = product.img
+    ? `<img src="${escapeHtml(product.img)}" alt="" loading="lazy" decoding="async">`
+    : `<span class="initial">${name.charAt(0)}</span>`;
+  const oldPrice = product.originalPrice
+    ? `<span class="price-original">${formatCOP(product.originalPrice)}</span>`
+    : "";
+  const soldOut = product.stock ? "" : `<span class="stock-badge">Agotado</span>`;
+  return `
+    <a class="highlight-card" href="${encodeURIComponent(category)}.html?producto=${encodeURIComponent(product.id)}">
+      <div class="product-media">${image}${soldOut}</div>
+      <div class="highlight-body">
+        <h3>${name}</h3>
+        <p class="price-wrap">${oldPrice}<span class="price">${formatCOP(product.price)}</span></p>
+      </div>
+    </a>
+  `;
+}
+
+// Quita tildes y mayúsculas para que "vitamina" encuentre "Vitamína".
+function normalizeSearch(text) {
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase();
+}
+
+// Portada: buscador en todas las categorías a la vez.
+function renderSiteSearch() {
+  const input = document.getElementById("siteSearch");
+  const results = document.getElementById("siteSearchResults");
+  const status = document.getElementById("siteSearchStatus");
+  if (!input || !results || !status) return;
+
+  const words = normalizeSearch(input.value).split(/\s+/).filter(Boolean);
+  if (!words.length) {
+    results.hidden = true;
+    results.innerHTML = "";
+    status.textContent = "";
+    return;
+  }
+  if (!hasLoadedOnce) {
+    status.textContent = "Cargando el catálogo…";
+    return;
+  }
+
+  const seen = new Set();
+  const matches = [];
+  Object.entries(PRODUCTS).forEach(([category, items]) => {
+    items.forEach((product) => {
+      if (seen.has(product.id)) return;
+      const text = normalizeSearch(`${product.name} ${product.desc}`);
+      if (words.every((word) => text.includes(word))) {
+        seen.add(product.id);
+        matches.push({ product, category });
+      }
+    });
+  });
+  // Primero lo disponible.
+  matches.sort((a, b) => Number(b.product.stock) - Number(a.product.stock));
+
+  results.hidden = !matches.length;
+  results.innerHTML = matches
+    .slice(0, 12)
+    .map(({ product, category }) => compactProductCard(product, category))
+    .join("");
+
+  const encoded = encodeURIComponent(`Hola Off the List ✨ Estoy buscando: ${input.value.trim()}`);
+  status.innerHTML = matches.length
+    ? `${matches.length === 1 ? "1 producto encontrado" : `${matches.length} productos encontrados`}${matches.length > 12 ? " (mostrando 12)" : ""}`
+    : `No lo tenemos en el catálogo, pero lo podemos conseguir.
+       <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}" target="_blank" rel="noopener">Pídelo por WhatsApp →</a>`;
+}
+
+function setupSiteSearch() {
+  const input = document.getElementById("siteSearch");
+  if (!input) return;
+  let timer;
+  input.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(renderSiteSearch, 150);
+  });
+}
+document.addEventListener("DOMContentLoaded", setupSiteSearch);
+
 function renderProducts() {
   renderHomeHighlights();
+  renderSiteSearch();
   const grid = document.getElementById("productGrid");
 
   if (!grid) return;

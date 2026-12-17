@@ -517,6 +517,18 @@
             <h2>Explora el catálogo</h2>
           </div>
 
+          <form class="site-search" role="search" onsubmit="event.preventDefault()">
+            <input
+              id="siteSearch"
+              type="search"
+              placeholder="Busca un producto o marca: Stanley, vitamina C, perfume..."
+              aria-label="Buscar en todo el catálogo"
+              autocomplete="off"
+            />
+          </form>
+          <p class="site-search-status" id="siteSearchStatus" aria-live="polite"></p>
+          <div class="site-search-results highlight-grid" id="siteSearchResults" hidden></div>
+
           <div class="cat-grid">
             <a
               href="#"
