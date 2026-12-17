@@ -1,0 +1,54 @@
+# Guarda una copia del catálogo del Google Sheet en catalog.json.
+# Así la página muestra los productos de inmediato en la primera visita
+# y Google puede verlos (su robot no logra leer el Sheet directamente).
+# Solo se crea un commit cuando el catálogo cambió.
+name: Actualizar copia del catálogo
+
+on:
+  schedule:
+    - cron: "*/30 * * * *" # cada 30 minutos (GitHub puede retrasarlo un poco)
+  workflow_dispatch: # botón "Run workflow" para actualizarlo a mano
+  push:
+    branches: [main]
+    paths: [products.js]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalogo
+  cancel-in-progress: false
+
+jobs:
+  copiar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar el catálogo del Sheet
+        run: |
+          url=$(grep -o 'https://script.google.com/macros/s/[^"]*' products.js | head -n 1)
+          curl -sSL --fail --retry 3 --max-time 60 "$url" -o nuevo.json
+          # Solo se acepta si es JSON válido con una lista de productos.
+          python3 - <<'EOF'
+          import json
+          data = json.load(open("nuevo.json", encoding="utf-8"))
+          products = data.get("products")
+          assert isinstance(products, list) and products, "Catálogo vacío o inválido"
+          json.dump({"products": products}, open("catalog.json", "w", encoding="utf-8"),
+                    ensure_ascii=False, indent=1)
+          print(len(products), "productos")
+          EOF
+          rm nuevo.json
+
+      - name: Guardar si cambió
+        run: |
+          if git diff --quiet -- catalog.json && git ls-files --error-unmatch catalog.json >/dev/null 2>&1; then
+            echo "Sin cambios en el catálogo."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add catalog.json
+          git commit -m "Actualizar copia del catálogo"
+          git push

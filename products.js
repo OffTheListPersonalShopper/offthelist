@@ -293,6 +293,7 @@ async function loadProducts(options = {}) {
     saveCatalogCache(products);
 
     catalogStatus = "ok";
+    return true;
   } catch (error) {
     console.error("Error cargando productos:", error);
     // Si ya habíamos cargado el catálogo antes (por ejemplo, en un
@@ -303,6 +304,7 @@ async function loadProducts(options = {}) {
     PRODUCTS = previousProducts;
     PRODUCT_INDEX = previousIndex;
     catalogStatus = Object.keys(previousIndex).length ? "ok" : "error";
+    return false;
   } finally {
     hasLoadedOnce = true;
   }
@@ -990,11 +992,36 @@ function maybeOpenDeepLinkedProduct() {
   deepLinkHandled = true;
 }
 
-// Si hay un catálogo guardado de una visita anterior, la página arranca
-// con él al instante y la versión del Sheet llega por detrás.
+// Copia del catálogo publicada junto a la página (catalog.json, la
+// actualiza GitHub Actions cada 30 minutos). Carga mucho más rápido que
+// el Sheet y es la que ve Google.
+let liveCatalogLoaded = false;
+
+async function loadCatalogSnapshot() {
+  const response = await fetch("catalog.json", { cache: "no-cache" });
+  if (!response.ok) throw new Error("Sin copia del catálogo");
+  const data = await response.json();
+  if (!Array.isArray(data.products) || !data.products.length) {
+    throw new Error("Copia del catálogo vacía");
+  }
+  // Si el Sheet ya respondió, sus datos son más nuevos: no se pisan.
+  if (liveCatalogLoaded) return;
+  buildCatalog(data.products);
+  catalogStatus = "ok";
+  hasLoadedOnce = true;
+}
+
+// La página arranca con lo primero que esté disponible: el catálogo
+// guardado en el navegador, la copia publicada o el Sheet. La versión del
+// Sheet siempre llega al final y reemplaza a las otras.
 const hasCachedCatalog = loadCatalogCache();
-const freshCatalog = loadProducts();
-window.PRODUCTS_READY = hasCachedCatalog ? Promise.resolve() : freshCatalog;
+const freshCatalog = loadProducts().then((ok) => {
+  liveCatalogLoaded = ok;
+});
+const snapshotCatalog = hasCachedCatalog ? null : loadCatalogSnapshot();
+window.PRODUCTS_READY = hasCachedCatalog
+  ? Promise.resolve()
+  : Promise.any([snapshotCatalog, freshCatalog]);
 
 document.addEventListener("DOMContentLoaded", async () => {
   // Muestra el catálogo guardado o el skeleton de inmediato en vez de
@@ -1005,7 +1032,7 @@ document.addEventListener("DOMContentLoaded", async () => {
   setupCatalog();
   maybeOpenDeepLinkedProduct();
 
-  if (hasCachedCatalog) {
+  if (!liveCatalogLoaded) {
     await freshCatalog;
     renderProducts();
     if (typeof renderCart === "function") {
