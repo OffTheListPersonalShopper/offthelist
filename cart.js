@@ -1,4 +1,5 @@
 const WHATSAPP_NUMBER = "16465381517";
+const CITY_KEY = "otl_city";
 const CART_KEY = "sweet_girl_cart";
 
 function getCart() {
@@ -466,8 +467,15 @@ function sendCartToWhatsApp() {
   });
 
   message += `\nTotal: ${formatCOP(cartTotal(cart))}\n\n`;
-  message +=
-    "Estoy en: \n\n¿Me confirmas disponibilidad, precio final y forma de envío?";
+  const city = (document.getElementById("cartCity")?.value || "").trim();
+  if (city) {
+    try {
+      localStorage.setItem(CITY_KEY, city);
+    } catch (error) {
+      // Sin almacenamiento: solo no se recuerda la ciudad.
+    }
+  }
+  message += `Estoy en: ${city}\n\n¿Me confirmas disponibilidad, precio final y forma de envío?`;
 
   window.open(
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
@@ -531,6 +539,11 @@ function injectCart() {
         <span id="cartTotal">$0</span>
       </div>
 
+      <label class="cart-city" for="cartCity">
+        <span>¿A qué ciudad te lo enviamos?</span>
+        <input id="cartCity" type="text" autocomplete="address-level2" placeholder="Ej: Bogotá" maxlength="60" />
+      </label>
+
       <button class="btn btn-wa btn-block" id="cartSendBtn" onclick="sendCartToWhatsApp()">
         Enviar consulta por WhatsApp
       </button>
@@ -546,6 +559,14 @@ function injectCart() {
   `;
 
   document.body.append(overlay, drawer);
+
+  // Recuerda la ciudad de la última consulta.
+  try {
+    const savedCity = localStorage.getItem(CITY_KEY);
+    if (savedCity) document.getElementById("cartCity").value = savedCity;
+  } catch (error) {
+    // Sin almacenamiento disponible.
+  }
 
   renderShippingNote();
 

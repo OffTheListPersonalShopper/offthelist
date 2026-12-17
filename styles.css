@@ -1994,3 +1994,27 @@ body.sg-modal-locked {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+
+/* Carrito: ciudad de envío */
+.cart-city {
+  display: grid;
+  gap: 6px;
+  margin: 4px 0 12px;
+  color: var(--ink-soft);
+  font-size: 0.8rem;
+}
+.cart-city input {
+  min-height: 44px;
+  border: 1px solid var(--blush);
+  border-radius: 999px;
+  background: var(--white);
+  padding: 0 16px;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.cart-city input:focus {
+  border-color: var(--mauve-dark);
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 1px;
+}
