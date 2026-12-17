@@ -1888,3 +1888,74 @@ body.sg-modal-locked {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Ficha del producto: "También te puede gustar" */
+.sg-modal-related {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--blush);
+  padding: 22px 28px 28px;
+}
+.sg-related-title {
+  margin: 0 0 14px;
+  color: var(--mauve-dark);
+  font-family: var(--body);
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.sg-related-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.sg-related-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.sg-related-card .product-media {
+  width: 100%;
+  border-radius: 12px;
+}
+.sg-related-card .product-media img {
+  transition: transform 0.3s ease;
+}
+.sg-related-card:hover .product-media img {
+  transform: scale(1.03);
+}
+.sg-related-card:focus-visible {
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+.sg-related-name {
+  font-family: var(--display);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+.sg-related-price {
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+@media (max-width: 560px) {
+  .sg-modal-related {
+    padding: 18px 20px 22px;
+  }
+  .sg-related-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg-related-card .product-media img {
+    transition: none;
+  }
+}

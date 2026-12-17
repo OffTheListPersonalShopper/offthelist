@@ -948,6 +948,7 @@ function ensureProductModal() {
           <button type="button" class="add-btn" id="sgModalAddBtn" data-id="">Agregar</button>
         </div>
       </div>
+      <div class="sg-modal-related" id="sgModalRelated" hidden></div>
     </div>
   `;
 
@@ -1045,6 +1046,9 @@ function openProductModal(id) {
 
   shareBtn.onclick = () => shareProduct(product.id);
 
+  renderModalSuggestions(product);
+  modal.querySelector(".sg-modal").scrollTop = 0;
+
   modal.classList.add("sg-modal-open");
   document.body.classList.add("sg-modal-locked");
 
@@ -1052,6 +1056,49 @@ function openProductModal(id) {
   const url = new URL(window.location.href);
   url.searchParams.set("producto", product.id);
   window.history.replaceState({}, "", url);
+}
+
+// "También te puede gustar": hasta 4 productos disponibles de la misma
+// categoría (la de la página, o la del producto en la portada).
+function renderModalSuggestions(product) {
+  const wrap = document.getElementById("sgModalRelated");
+  if (!wrap) return;
+
+  const pageCategory = document.body.dataset.category;
+  const category = PRODUCTS[pageCategory]?.some((p) => p.id === product.id)
+    ? pageCategory
+    : product.category;
+  const related = (PRODUCTS[category] || [])
+    .filter((p) => p.id !== product.id && p.stock)
+    .slice(0, 4);
+
+  if (!related.length) {
+    wrap.hidden = true;
+    wrap.innerHTML = "";
+    return;
+  }
+
+  wrap.hidden = false;
+  wrap.innerHTML = `
+    <h4 class="sg-related-title">También te puede gustar</h4>
+    <div class="sg-related-grid">
+      ${related
+        .map((p) => {
+          const name = escapeHtml(p.name);
+          const image = p.img
+            ? `<img src="${escapeHtml(p.img)}" alt="" loading="lazy" decoding="async">`
+            : `<span class="initial">${name.charAt(0)}</span>`;
+          return `
+            <button type="button" class="sg-related-card" onclick="openProductModal('${escapeHtml(p.id)}')">
+              <span class="product-media">${image}</span>
+              <span class="sg-related-name">${name}</span>
+              <span class="sg-related-price">${p.hasSizePricing ? "Desde " : ""}${formatCOP(p.price)}</span>
+            </button>
+          `;
+        })
+        .join("")}
+    </div>
+  `;
 }
 
 function closeProductModal() {
