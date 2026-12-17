@@ -902,6 +902,7 @@ function requestSoldOutProduct(id) {
   const message =
     `Hola Off the List ✨ Me interesa "${product.name}", que aparece agotado. ` +
     `¿Me lo pueden conseguir por encargo?\n${url.toString()}`;
+  window.trackEvent?.(`whatsapp/encargo/${product.id}`, `Encargo de agotado: ${product.name}`);
   window.open(
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
     "_blank",
@@ -1077,6 +1078,7 @@ function openProductModal(id) {
     : () => requestSoldOutProduct(product.id);
 
   shareBtn.onclick = () => shareProduct(product.id);
+  window.trackEvent?.(`producto/${product.id}`, `Producto visto: ${product.name}`);
 
   renderModalSuggestions(product);
   modal.querySelector(".sg-modal").scrollTop = 0;

@@ -14,7 +14,7 @@ import os
 import re
 import sys
 
-ARCHIVOS = ["styles.css", "image-manifest.js", "products.js", "cart.js", "cookies.js"]
+ARCHIVOS = ["styles.css", "image-manifest.js", "products.js", "cart.js", "cookies.js", "analytics.js"]
 
 
 def version(path):

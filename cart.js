@@ -477,6 +477,7 @@ function sendCartToWhatsApp() {
   }
   message += `Estoy en: ${city}\n\n¿Me confirmas disponibilidad, precio final y forma de envío?`;
 
+  window.trackEvent?.("whatsapp/pedido-carrito", "Pedido enviado por WhatsApp");
   window.open(
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
     "_blank",
@@ -642,6 +643,9 @@ function injectCart() {
   };
   ["pointerdown", "focus", "click"].forEach((type) =>
     whatsappButton.addEventListener(type, updateWhatsappLink),
+  );
+  whatsappButton.addEventListener("click", () =>
+    window.trackEvent?.("whatsapp/boton-flotante", "Botón flotante de WhatsApp"),
   );
   whatsappButton.innerHTML = `
   <svg viewBox="0 0 32 32" aria-hidden="true">
