@@ -1,4 +1,6 @@
-# Guarda una copia del catálogo del Google Sheet en catalog.json.
+# Guarda una copia del catálogo del Google Sheet en catalog.json y crea
+# una página por producto (p/), su foto para compartir, el catálogo de
+# Google Shopping (feed.xml) y el mapa del sitio (sitemap.xml).
 # Así la página muestra los productos de inmediato en la primera visita
 # y Google puede verlos (su robot no logra leer el Sheet directamente).
 # Solo se crea un commit cuando el catálogo cambió.
@@ -10,7 +12,7 @@ on:
   workflow_dispatch: # botón "Run workflow" para actualizarlo a mano
   push:
     branches: [main]
-    paths: [products.js]
+    paths: [products.js, belleza.html, herramientas/paginas-producto.py]
 
 permissions:
   contents: write
@@ -41,14 +43,19 @@ jobs:
           EOF
           rm nuevo.json
 
+      - name: Crear páginas de producto, feed y sitemap
+        run: |
+          pip install --quiet pillow
+          python3 herramientas/paginas-producto.py
+
       - name: Guardar si cambió
         run: |
-          if git diff --quiet -- catalog.json && git ls-files --error-unmatch catalog.json >/dev/null 2>&1; then
+          git add -A catalog.json p feed.xml sitemap.xml
+          if git diff --cached --quiet; then
             echo "Sin cambios en el catálogo."
             exit 0
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add catalog.json
           git commit -m "Actualizar copia del catálogo"
           git push

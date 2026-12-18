@@ -2,7 +2,10 @@
    ANUNCIO EN MOVIMIENTO · Off the List
    Franja arriba de todas las páginas con mensajes que se desplazan.
 
-   Para cambiar los mensajes, edita la lista MENSAJES.
+   Los mensajes se cambian desde el Google Sheet: agrega una fila con
+   category "anuncio" y el texto en la columna "name" (una fila por
+   mensaje; active "no" la oculta). Si el Sheet no tiene anuncios, se
+   usan los de la lista MENSAJES de abajo.
    Para apagar la franja, pon ANUNCIO_ACTIVO = false.
    ============================================================ */
 
@@ -20,7 +23,9 @@ const MENSAJES = [
   const escape = (text) =>
     String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-  const group = MENSAJES.map((m) => `<span class="announce-item">${escape(m)}</span>`).join("");
+  const groupHtml = (list) =>
+    list.map((m) => `<span class="announce-item">${escape(m)}</span>`).join("");
+  const group = groupHtml(MENSAJES);
 
   const bar = document.createElement("div");
   bar.className = "announce";
@@ -48,4 +53,21 @@ const MENSAJES = [
   });
 
   document.body.prepend(bar);
+
+  // products.js la llama con los anuncios del Sheet cada vez que carga
+  // el catálogo. Lista vacía = se quedan los mensajes por defecto.
+  let lastKey = JSON.stringify(MENSAJES);
+  window.setAnnouncements = function (list) {
+    const messages = Array.isArray(list) && list.length ? list : MENSAJES;
+    const key = JSON.stringify(messages);
+    if (key === lastKey) return;
+    lastKey = key;
+    const html = groupHtml(messages);
+    bar.querySelectorAll(".announce-group").forEach((element) => {
+      element.innerHTML = html;
+    });
+    // Más mensajes = más largo el recorrido: misma velocidad de lectura.
+    const length = messages.join(" ").length;
+    bar.style.setProperty("--announce-duration", `${Math.max(18, Math.round(length * 0.22))}s`);
+  };
 })();

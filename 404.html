@@ -14,11 +14,20 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=9c7420ed" />
+    <link rel="stylesheet" href="styles.css?v=15048dd4" />
   </head>
 
   <body>
-    <script src="anuncio.js?v=6438a1ca"></script>
+    <script>
+      // producto-sin-pagina: si alguien abre p/<id>.html de un producto
+      // recién agregado (su página se crea en unos minutos), se abre en
+      // la tienda.
+      (function () {
+        var match = location.pathname.match(/\/p\/([^/]+)\.html$/);
+        if (match) location.replace("index.html?producto=" + match[1]);
+      })();
+    </script>
+    <script src="anuncio.js?v=a5766cd2"></script>
     <header class="site-header">
       <div class="header-accent"></div>
       <div class="nav-wrap">

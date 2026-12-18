@@ -15,6 +15,17 @@
   sepáralas con coma:
   ropa,promociones
 
+  Columnas opcionales nuevas (si el Sheet las tiene):
+  - "etiqueta": texto corto que sale sobre la foto, por ejemplo
+    Nuevo, Últimas unidades, Oferta, Más vendido.
+  - "imagenes": fotos extra del producto separadas por coma; en la
+    ficha se pasan con el dedo.
+  - "marca": la marca, para el filtro. Si no está, se adivina por el
+    nombre (Stanley, Nature's Bounty, Victoria's Secret…).
+
+  Anuncios de la franja superior: una fila con category "anuncio" y el
+  mensaje en la columna "name" (active "no" la oculta).
+
   Columna opcional "original_price": si la pones y es mayor al
   precio actual ("price"), el producto se agrega automáticamente
   también a "promociones" (sin escribirlo a mano) y se muestra el
@@ -41,6 +52,17 @@ let PRODUCT_INDEX = {};
 
 let currentSearch = "";
 let currentSort = "default";
+let currentBrand = "";
+let currentPrice = "";
+
+// Rangos del filtro de precio (en pesos).
+const PRICE_RANGES = [
+  ["", "Cualquier precio", 0, Infinity],
+  ["0-50", "Hasta $50.000", 0, 50000],
+  ["50-100", "$50.000 a $100.000", 50000, 100000],
+  ["100-200", "$100.000 a $200.000", 100000, 200000],
+  ["200+", "Más de $200.000", 200000, Infinity],
+];
 let catalogStatus = "loading"; // "loading" | "ok" | "error"
 let hasLoadedOnce = false;
 let deepLinkHandled = false;
@@ -107,6 +129,43 @@ function escapeHtml(value) {
     .replace(/'/g, "&#039;");
 }
 
+// Marcas conocidas para el filtro cuando el Sheet no trae "marca".
+const KNOWN_BRANDS = [
+  "Victoria's Secret", "Nature's Bounty", "Nature Made", "Natural Vitality", "Summer's Eve",
+  "Youtheory", "NeoCell", "Natrol", "Stanley", "Kirkland", "Vaseline", "Carmex", "Medicube",
+  "Listerine", "Lattafa", "Afnan", "Armaf", "Dove", "EOS", "e.l.f.", "Nair", "PINK",
+  "O Positiv", "Candy Baby", "Bath & Body Works", "Sol de Janeiro", "Olay", "CeraVe",
+];
+
+function normalizeBrandText(text) {
+  return String(text || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[’`´]/g, "'")
+    .toLowerCase();
+}
+
+function guessBrand(product) {
+  const explicit = String(product.marca || product.brand || "").trim();
+  if (explicit) return explicit;
+  const name = normalizeBrandText(product.name);
+  const found = KNOWN_BRANDS.find((brand) => {
+    const key = normalizeBrandText(brand);
+    return new RegExp(`(^|[^a-z])${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`).test(name);
+  });
+  return found || "";
+}
+
+function splitList(value) {
+  return String(value || "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+}
+
+// Mensajes de la franja de anuncios que vienen del Sheet.
+let SHEET_ANNOUNCEMENTS = [];
+
 function addProduct(product) {
   const categories = String(product.category || "")
     .toLowerCase()
@@ -152,8 +211,18 @@ function addProduct(product) {
 
   const onSale = originalPrice > price;
 
+  const mainImg = optimizedImg(product.img);
+  const extraImgs = splitList(product.imagenes || product.images || product.fotos)
+    .map(optimizedImg)
+    .filter((src) => src && src !== mainImg);
+  const tag = String(product.etiqueta || product.badge || "").trim();
+  const discount = onSale ? Math.round((1 - price / originalPrice) * 100) : 0;
+
   const item = {
     id: String(product.id),
+    brand: guessBrand(product),
+    badge: tag || (discount >= 5 ? `-${discount}%` : ""),
+    gallery: mainImg ? [mainImg, ...extraImgs] : extraImgs,
     name: product.name || "Producto Off the List",
     desc: product.desc || "",
     price,
@@ -219,6 +288,15 @@ function emptyCatalog() {
 function buildCatalog(products) {
   PRODUCTS = emptyCatalog();
   PRODUCT_INDEX = {};
+  SHEET_ANNOUNCEMENTS = products
+    .filter(
+      (row) =>
+        String(row.category || "").trim().toLowerCase() === "anuncio" &&
+        String(row.active).toLowerCase() !== "no" &&
+        String(row.name || "").trim(),
+    )
+    .map((row) => String(row.name).trim());
+  window.setAnnouncements?.(SHEET_ANNOUNCEMENTS);
   products.forEach((product) => {
     if (!product.id || !product.category) return;
     if (String(product.active).toLowerCase() === "no") return;
@@ -322,6 +400,17 @@ function getCurrentProducts() {
     );
   }
 
+  if (currentBrand) {
+    items = items.filter((product) => product.brand === currentBrand);
+  }
+
+  if (currentPrice) {
+    const range = PRICE_RANGES.find(([key]) => key === currentPrice);
+    if (range) {
+      items = items.filter((product) => product.price >= range[2] && product.price < range[3]);
+    }
+  }
+
   if (currentSort === "price-asc") {
     items.sort((a, b) => a.price - b.price);
   }
@@ -396,8 +485,7 @@ function selectVariant(id, scope, button) {
       );
       if (media) media.src = variantImg;
     } else {
-      const modalImg = document.getElementById("sgModalImg");
-      if (modalImg) modalImg.src = variantImg;
+      showModalMainImage(variantImg);
     }
   }
 }
@@ -517,7 +605,7 @@ function compactProductCard(product, category) {
   const soldOut = product.stock ? "" : `<span class="stock-badge">Agotado</span>`;
   return `
     <a class="highlight-card" href="${encodeURIComponent(category)}.html?producto=${encodeURIComponent(product.id)}">
-      <div class="product-media">${image}${soldOut}</div>
+      <div class="product-media">${image}${renderBadge(product)}${soldOut}</div>
       <div class="highlight-body">
         <h3>${name}</h3>
         <p class="price-wrap">${oldPrice}<span class="price">${formatCOP(product.price)}</span></p>
@@ -638,7 +726,20 @@ function renderProducts() {
     return;
   }
 
+  renderFilters();
   const products = getCurrentProducts();
+
+  if (!products.length && (currentBrand || currentPrice) && !currentSearch.trim()) {
+    grid.innerHTML = `
+      <div class="empty-message">
+        <h3>Sin resultados con esos filtros</h3>
+        <p>Prueba con otra marca u otro rango de precio.</p>
+        <button type="button" class="btn btn-outline" onclick="clearCatalogFilters()">Quitar filtros</button>
+      </div>
+    `;
+    renderProductCount(0);
+    return;
+  }
 
   if (!products.length) {
     grid.innerHTML = `
@@ -709,7 +810,9 @@ function renderProducts() {
             >
               ${SHARE_ICON_SVG}
             </button>
+            ${renderWishButton(product)}
             ${image}
+            ${renderBadge(product)}
             ${product.stock ? "" : '<span class="stock-badge">Agotado</span>'}
           </div>
 
@@ -757,6 +860,29 @@ function renderProducts() {
       `;
     })
     .join("");
+}
+
+function clearCatalogFilters() {
+  currentBrand = "";
+  currentPrice = "";
+  renderProducts();
+}
+
+// Etiqueta corta sobre la foto (Nuevo, Últimas unidades, -20%…).
+function renderBadge(product) {
+  if (!product.badge || !product.stock) return "";
+  const sale = /^-\d+%$/.test(product.badge) || /oferta/i.test(product.badge);
+  return `<span class="product-badge${sale ? " is-sale" : ""}">${escapeHtml(product.badge)}</span>`;
+}
+
+// Botón de corazón para la lista de deseos (ver favoritos.js).
+function renderWishButton(product, extraClass = "") {
+  const saved = window.isInWishlist?.(product.id);
+  return `<button type="button" class="wish-btn ${extraClass}" data-wish-id="${escapeHtml(product.id)}"
+    aria-pressed="${saved ? "true" : "false"}" aria-label="Guardar ${escapeHtml(product.name)} en mi lista"
+    onclick="event.stopPropagation(); toggleWishlist('${escapeHtml(product.id)}')">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.2-9.4C1.6 7.6 3.9 4 7.4 4c2 0 3.5 1.1 4.6 2.7C13.1 5.1 14.6 4 16.6 4c3.5 0 5.8 3.6 4.6 7.1-1.7 4.8-9.2 9.4-9.2 9.4z"/></svg>
+  </button>`;
 }
 
 // Actualiza el precio visible (en la tarjeta o en el modal) cuando el
@@ -859,6 +985,78 @@ async function refreshProductsNow() {
   maybeOpenDeepLinkedProduct();
 }
 
+// Filtros por marca (pastillas) y por precio, debajo del buscador.
+function renderFilters() {
+  const grid = document.getElementById("productGrid");
+  const category = document.body.dataset.category;
+  if (!grid || !category || !hasLoadedOnce) return;
+
+  const all = PRODUCTS[category] || [];
+  const brands = [...new Set(all.map((product) => product.brand).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, "es"),
+  );
+  const ranges = PRICE_RANGES.filter(
+    ([key, , min, max]) => !key || all.some((product) => product.price >= min && product.price < max),
+  );
+
+  let wrap = document.getElementById("catalogFilters");
+  if (all.length < 4 || (brands.length < 2 && ranges.length < 3)) {
+    wrap?.remove();
+    return;
+  }
+  if (!wrap) {
+    wrap = document.createElement("div");
+    wrap.id = "catalogFilters";
+    wrap.className = "catalog-filters";
+    const count = document.getElementById("productCount");
+    (count || grid).before(wrap);
+  }
+  if (currentBrand && !brands.includes(currentBrand)) currentBrand = "";
+
+  const signature = JSON.stringify([brands, ranges.map((r) => r[0]), currentBrand, currentPrice]);
+  if (wrap.dataset.signature === signature) return;
+  wrap.dataset.signature = signature;
+
+  wrap.innerHTML = `
+    ${
+      brands.length >= 2
+        ? `<div class="filter-chips" role="group" aria-label="Filtrar por marca">
+        <button type="button" class="filter-chip" aria-pressed="${!currentBrand}" data-brand="">Todas</button>
+        ${brands
+          .map(
+            (brand) =>
+              `<button type="button" class="filter-chip" aria-pressed="${brand === currentBrand}" data-brand="${escapeHtml(brand)}">${escapeHtml(brand)}</button>`,
+          )
+          .join("")}
+      </div>`
+        : ""
+    }
+    ${
+      ranges.length >= 3
+        ? `<select class="filter-price" aria-label="Filtrar por precio">
+        ${ranges
+          .map(
+            ([key, label]) =>
+              `<option value="${key}" ${key === currentPrice ? "selected" : ""}>${label}</option>`,
+          )
+          .join("")}
+      </select>`
+        : ""
+    }
+  `;
+
+  wrap.querySelectorAll("[data-brand]").forEach((button) =>
+    button.addEventListener("click", () => {
+      currentBrand = button.dataset.brand;
+      renderProducts();
+    }),
+  );
+  wrap.querySelector(".filter-price")?.addEventListener("change", (event) => {
+    currentPrice = event.target.value;
+    renderProducts();
+  });
+}
+
 function setupCatalog() {
   const searchInput = document.getElementById("searchInput");
   const sortSelect = document.getElementById("sortSelect");
@@ -880,11 +1078,15 @@ function setupCatalog() {
    COMPARTIR PRODUCTO
    ============================================================ */
 
+// Cada producto tiene su propia página (p/<id>.html, la crea GitHub
+// Actions) con su foto, para que WhatsApp e Instagram muestren la
+// imagen del producto al compartir el enlace.
+function productPageUrl(id) {
+  return new URL(`p/${encodeURIComponent(id)}.html`, document.baseURI).toString();
+}
+
 function buildProductShareUrl(id) {
-  const url = new URL(window.location.href);
-  url.hash = "";
-  url.searchParams.set("producto", id);
-  return url.toString();
+  return productPageUrl(id);
 }
 
 function showSgToast(message) {
@@ -913,13 +1115,9 @@ function showSgToast(message) {
 function requestSoldOutProduct(id) {
   const product = PRODUCT_INDEX[id];
   if (!product) return;
-  const url = new URL(window.location.href);
-  url.search = "";
-  url.hash = "";
-  url.searchParams.set("producto", product.id);
   const message =
     `Hola Off the List ✨ Me interesa "${product.name}", que aparece agotado. ` +
-    `¿Me lo pueden conseguir por encargo?\n${url.toString()}`;
+    `¿Me lo pueden conseguir por encargo?\n${productPageUrl(product.id)}`;
   window.trackEvent?.(`whatsapp/encargo/${product.id}`, `Encargo de agotado: ${product.name}`);
   window.open(
     `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`,
@@ -980,7 +1178,11 @@ function ensureProductModal() {
         <button type="button" class="sg-share-btn sg-modal-share" id="sgModalShareBtn" aria-label="Compartir producto">
           ${SHARE_ICON_SVG}
         </button>
+        <span id="sgModalWish"></span>
         <img id="sgModalImg" src="" alt="" />
+        <div id="sgModalGallery" class="sg-gallery" hidden></div>
+        <div id="sgModalDots" class="sg-gallery-dots" hidden></div>
+        <span id="sgModalBadge"></span>
         <span id="sgModalStockBadge" class="stock-badge" hidden>Agotado</span>
       </div>
       <div class="sg-modal-body">
@@ -1040,6 +1242,10 @@ function openProductModal(id) {
     img.style.display = "none";
   }
 
+  renderModalGallery(product);
+  document.getElementById("sgModalWish").innerHTML = renderWishButton(product, "wish-btn-modal");
+  document.getElementById("sgModalBadge").innerHTML = renderBadge(product);
+
   title.textContent = product.name;
   desc.textContent = product.desc || "";
 
@@ -1059,6 +1265,8 @@ function openProductModal(id) {
   variantWrap.innerHTML = renderVariantSwatches(product, product.id, "modal");
   if (product.variants.length && product.variants[0].img) {
     img.src = product.variants[0].img;
+    // La foto de la variante manda: se ocultan las fotos extra.
+    if (product.gallery.length > 1) showModalMainImage(product.variants[0].img);
   }
 
   if (product.sizes.length) {
@@ -1108,6 +1316,63 @@ function openProductModal(id) {
   const url = new URL(window.location.href);
   url.searchParams.set("producto", product.id);
   window.history.replaceState({}, "", url);
+}
+
+// Varias fotos: se pasan con el dedo (scroll-snap) y abajo hay puntos.
+function renderModalGallery(product) {
+  const img = document.getElementById("sgModalImg");
+  const gallery = document.getElementById("sgModalGallery");
+  const dots = document.getElementById("sgModalDots");
+  if (!gallery || !dots) return;
+
+  if (product.gallery.length < 2) {
+    gallery.hidden = true;
+    dots.hidden = true;
+    gallery.innerHTML = "";
+    dots.innerHTML = "";
+    return;
+  }
+
+  img.style.display = "none";
+  gallery.hidden = false;
+  dots.hidden = false;
+  gallery.setAttribute("aria-label", `Fotos de ${product.name}`);
+  gallery.setAttribute("tabindex", "0");
+  gallery.innerHTML = product.gallery
+    .map(
+      (src, index) =>
+        `<img src="${escapeHtml(src)}" alt="${escapeHtml(product.name)}, foto ${index + 1} de ${product.gallery.length}" ${index ? 'loading="lazy"' : ""} decoding="async">`,
+    )
+    .join("");
+  dots.innerHTML = product.gallery
+    .map(
+      (_, index) =>
+        `<button type="button" aria-label="Ver foto ${index + 1}" ${index ? "" : 'aria-current="true"'}></button>`,
+    )
+    .join("");
+  gallery.scrollLeft = 0;
+
+  dots.querySelectorAll("button").forEach((dot, index) =>
+    dot.addEventListener("click", () => {
+      gallery.scrollTo({ left: gallery.clientWidth * index, behavior: "smooth" });
+    }),
+  );
+  gallery.onscroll = () => {
+    const current = Math.round(gallery.scrollLeft / Math.max(gallery.clientWidth, 1));
+    dots.querySelectorAll("button").forEach((dot, index) => {
+      if (index === current) dot.setAttribute("aria-current", "true");
+      else dot.removeAttribute("aria-current");
+    });
+  };
+}
+
+// Vuelve a la foto única (por ejemplo al elegir una variante con foto).
+function showModalMainImage(src) {
+  const img = document.getElementById("sgModalImg");
+  document.getElementById("sgModalGallery").hidden = true;
+  document.getElementById("sgModalDots").hidden = true;
+  img.style.display = "";
+  img.src = src;
 }
 
 // "También te puede gustar": hasta 4 productos disponibles de la misma
