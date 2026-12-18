@@ -1092,7 +1092,7 @@ h4 {
 }
 .cart-related-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 18px;
 }
@@ -1215,7 +1215,7 @@ h4 {
 
 @media (max-width: 380px) {
   .cart-related-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -2017,4 +2017,492 @@ body.sg-modal-locked {
   border-color: var(--mauve-dark);
   outline: 2px solid var(--mauve-dark);
   outline-offset: 1px;
+}
+
+/* =====================================================
+   EXPERIENCIA EN CELULAR Y TABLET
+   La mayoría de las visitas llegan desde el celular:
+   menos scroll, más productos a la vista y todo cómodo
+   de tocar con el dedo.
+   ===================================================== */
+
+/* Títulos sin palabras sueltas al final. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+/* Pantallas táctiles: todo se toca con comodidad (mín. 44 px). */
+@media (pointer: coarse) {
+  button,
+  a,
+  [role="button"],
+  select,
+  input {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .menu-toggle,
+  .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .variant-swatch {
+    position: relative;
+  }
+  .brand,
+  .main-nav a {
+    min-height: 44px;
+  }
+  .main-nav a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .add-btn {
+    min-height: 44px;
+  }
+  .footer-grid a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin: 0;
+  }
+  .sg-share-btn::after {
+    position: absolute;
+    inset: -5px;
+    content: "";
+  }
+  /* Carrito: botones de cantidad y "Quitar" cómodos para el dedo. */
+  .qty-btn {
+    width: 36px;
+    height: 36px;
+    font-size: 1.05rem;
+  }
+  .line-remove {
+    min-height: 36px;
+    padding: 0 4px;
+  }
+  .cart-close {
+    min-width: 44px;
+  }
+  /* Área de toque más grande que el círculo visible. */
+  .variant-swatch::after {
+    position: absolute;
+    inset: -6px;
+    content: "";
+  }
+}
+
+/* Celular y tablet: los campos de texto con letra de 16 px para que
+   el iPhone no haga zoom al tocarlos. */
+@media (max-width: 900px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  .main-nav {
+    max-height: calc(100dvh - 72px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  html {
+    scroll-padding-top: 84px;
+  }
+}
+
+/* Bordes de pantalla (iPhone con muesca, barra de gestos). */
+.fab-wa {
+  right: max(16px, env(safe-area-inset-right, 0px));
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+.cart-foot {
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px));
+}
+.sg-cookie-banner {
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+}
+
+/* Tablet vertical: 3 productos por fila. */
+@media (min-width: 700px) and (max-width: 900px) {
+  .product-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .product-body h3 {
+    font-size: 1.25rem;
+  }
+  .product-card {
+    display: flex;
+    flex-direction: column;
+  }
+  .product-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 14px;
+  }
+  .product-body .desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    min-height: 0;
+  }
+  .product-card .product-foot {
+    margin-top: auto;
+  }
+}
+
+/* ---------- Celulares ---------- */
+@media (max-width: 560px) {
+  .fab-wa {
+    width: 54px;
+    height: 54px;
+  }
+
+  /* Portada más corta */
+  .hero {
+    padding: 48px 0 44px;
+  }
+  .trust-section,
+  .categories,
+  .promotions {
+    padding: 48px 0;
+  }
+  .how-to {
+    padding-top: 16px;
+  }
+  .section-head {
+    margin-bottom: 24px;
+  }
+  .brands-section {
+    padding: 40px 0 44px;
+  }
+
+  /* Beneficios y "¿Cómo pedir?": filas compactas (ícono a la izquierda) */
+  .trust-grid {
+    gap: 10px;
+  }
+  .trust-card {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    text-align: left;
+  }
+  .trust-card > span,
+  .how-to-steps .trust-card > span {
+    grid-row: span 2;
+    width: 44px;
+    height: 44px;
+    margin: 0;
+    display: grid;
+    place-items: center;
+    font-size: 1.4rem;
+  }
+  .trust-card h3 {
+    margin: 0 0 2px;
+    font-size: 1.15rem;
+  }
+  .trust-card p {
+    font-size: 0.84rem;
+    line-height: 1.45;
+  }
+
+  /* Categorías: 2 columnas compactas */
+  .cat-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .cat-card {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 14px;
+  }
+  .cat-icon {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+  }
+  .cat-card h3 {
+    margin-bottom: 4px;
+    font-size: 1.15rem;
+  }
+  .cat-card p {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+  .cat-card > span {
+    margin-top: auto;
+    padding-top: 10px;
+    font-size: 0.66rem;
+  }
+
+  /* Páginas de categoría: encabezado y buscador compactos */
+  .page-hero {
+    padding: 36px 0 14px;
+  }
+  .page-hero h1 {
+    margin-bottom: 0;
+  }
+  .page-hero p:not(.eyebrow) {
+    font-size: 0.9rem;
+  }
+  .product-section {
+    padding: 12px 0 64px;
+  }
+  .search-sort-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .search-sort-row input {
+    grid-column: 1 / -1;
+  }
+  .search-sort-row select {
+    min-width: 0;
+  }
+  .search-sort-row #refreshBtn {
+    padding: 0 16px;
+    font-size: 0.7rem;
+  }
+  .product-count {
+    margin: -8px auto 14px;
+  }
+
+  /* Productos: 2 por fila */
+  .product-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    border-radius: 14px;
+  }
+  .product-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    padding: 10px 10px 12px;
+  }
+  .product-body h3 {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    margin-bottom: 4px;
+    font-size: 1.02rem;
+    line-height: 1.2;
+  }
+  .product-body .desc {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    min-height: 0;
+    margin: 0 0 10px;
+    font-size: 0.76rem;
+    line-height: 1.4;
+  }
+  .product-card .variant-swatches {
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .product-card .variant-swatch {
+    width: 26px;
+    height: 26px;
+  }
+  .product-card .variant-swatch::after {
+    inset: -4px;
+  }
+  .product-card .variant-selected-name {
+    flex-basis: 100%;
+    margin: 0;
+    font-size: 0.72rem;
+  }
+  .product-card .size-select {
+    min-height: 40px;
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    font-size: 16px;
+  }
+  .product-card .product-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: auto;
+  }
+  .product-card .price-wrap {
+    text-align: left;
+  }
+  .product-card .price {
+    font-size: 1.15rem;
+  }
+  .product-card .add-btn {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px;
+  }
+  .product-card .stock-badge {
+    top: 8px;
+    right: 8px;
+  }
+  .sg-share-btn {
+    top: 8px;
+    left: 8px;
+  }
+
+  /* Promociones y franja de beneficios más compactas */
+  .promo-grid {
+    gap: 12px;
+  }
+  .promo-card {
+    padding: 22px 20px;
+  }
+  .promo-card p {
+    margin-bottom: 12px;
+  }
+  .promo-icon {
+    margin-bottom: 6px;
+    font-size: 1.8rem;
+  }
+  .promo-main .btn {
+    width: 100%;
+  }
+  .info-strip {
+    padding: 36px 0;
+  }
+  .info-grid {
+    gap: 18px;
+  }
+  .info-item > span {
+    font-size: 1.6rem;
+  }
+  .info-item h3 {
+    margin-bottom: 2px;
+    font-size: 1.25rem;
+  }
+
+  /* Pie de página: listas de enlaces lado a lado */
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 16px;
+  }
+  .footer-grid > :first-child {
+    grid-column: 1 / -1;
+  }
+  .site-footer {
+    padding: 40px 0 calc(90px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* ---------- Ficha del producto: hoja que sube desde abajo ---------- */
+@media (max-width: 719px) {
+  .sg-modal-overlay {
+    place-items: end stretch;
+    padding: 0;
+  }
+  .sg-modal {
+    width: 100%;
+    max-height: 92dvh;
+    border-radius: 22px 22px 0 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    transform: translateY(100%);
+    transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+    overscroll-behavior: contain;
+  }
+  .sg-modal-overlay.sg-modal-open .sg-modal {
+    transform: translateY(0);
+  }
+  /* Rayita de "arrastrar" para que se entienda que es una hoja. */
+  .sg-modal::before {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: block;
+    width: 44px;
+    height: 5px;
+    margin: 8px auto -13px;
+    border-radius: 99px;
+    background: rgba(58, 42, 27, 0.25);
+    content: "";
+  }
+  .sg-modal-close {
+    position: sticky;
+    top: 10px;
+    margin: 0 10px -54px auto;
+    width: 44px;
+    height: 44px;
+  }
+  .sg-modal-media img {
+    max-height: 42dvh;
+  }
+  .sg-modal-body h3 {
+    font-size: 1.45rem;
+  }
+  .sg-modal-body .product-foot {
+    position: sticky;
+    bottom: 0;
+    margin: 12px -20px 0;
+    padding: 12px 20px;
+    border-top: 1px solid var(--blush);
+    background: var(--white);
+  }
+  .sg-modal-body .product-foot {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .sg-modal-body .add-btn {
+    flex: 1;
+    max-width: 220px;
+    min-height: 48px;
+    padding: 10px 22px;
+  }
+}
+
+/* ---------- Carrito a pantalla completa en celular ---------- */
+@media (max-width: 480px) {
+  .cart-drawer {
+    width: 100%;
+  }
+}
+/* En pantallas chicas todo el carrito se desplaza junto: así los
+   productos nunca quedan aplastados por las sugerencias y el total.
+   La cabecera queda fija arriba. */
+@media (max-width: 560px), (max-height: 760px) {
+  .cart-drawer {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .cart-head {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--cream);
+  }
+  .cart-items {
+    flex: none;
+    overflow: visible;
+  }
+  .cart-foot {
+    margin-top: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-modal {
+    transition: none;
+  }
 }
