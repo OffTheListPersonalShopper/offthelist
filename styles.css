@@ -2782,9 +2782,10 @@ h3 {
   main > .highlights { order: 3; }
   main > .trust-section:not(.how-to) { order: 4; }
   main > .how-to { order: 5; }
-  main > .brands-section { order: 6; }
-  main > .promotions { order: 7; }
-  main > .info-strip { order: 8; }
+  main > .faq { order: 6; }
+  main > .brands-section { order: 7; }
+  main > .promotions { order: 8; }
+  main > .info-strip { order: 9; }
 }
 @media (max-width: 560px) {
   .hero {
@@ -2828,5 +2829,197 @@ h3 {
   .bottom-nav-cart.bump svg {
     transition: none;
     animation: none;
+  }
+}
+
+/* =====================================================
+   ANUNCIO EN MOVIMIENTO (franja superior)
+   ===================================================== */
+.announce {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 36px;
+  overflow: hidden;
+  background: var(--ink);
+  color: #f3e4c8;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
+}
+.announce-viewport {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 24px, #000 calc(100% - 24px), transparent);
+}
+.announce-track {
+  display: flex;
+  width: max-content;
+  animation: announce-scroll 32s linear infinite;
+}
+.announce-group {
+  display: flex;
+  flex: none;
+}
+.announce-item {
+  padding: 9px 28px;
+  white-space: nowrap;
+}
+.announce-item::after {
+  margin-left: 28px;
+  color: var(--gold);
+  content: "✦";
+}
+.announce:hover .announce-track,
+.announce:focus-within .announce-track,
+.announce.is-paused .announce-track {
+  animation-play-state: paused;
+}
+.announce-toggle {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  background: var(--ink);
+  color: #f3e4c8;
+  font-size: 0.62rem;
+  cursor: pointer;
+}
+.announce-toggle:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -3px;
+}
+@keyframes announce-scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@media (max-width: 560px) {
+  .announce {
+    font-size: 0.74rem;
+  }
+  .announce-track {
+    animation-duration: 26s;
+  }
+}
+/* Sin movimiento para quien lo prefiera: los mensajes quedan quietos
+   y se pueden deslizar con el dedo. */
+@media (prefers-reduced-motion: reduce) {
+  .announce-track {
+    animation: none;
+  }
+  .announce-group[aria-hidden="true"],
+  .announce-toggle {
+    display: none;
+  }
+  .announce-viewport {
+    overflow-x: auto;
+    mask-image: none;
+  }
+}
+
+/* =====================================================
+   PREGUNTAS FRECUENTES
+   ===================================================== */
+.faq {
+  padding: 64px 0;
+}
+.faq-list {
+  display: grid;
+  gap: 10px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.faq-list details {
+  border: 1px solid var(--blush);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.faq-list summary {
+  display: flex;
+  min-height: 56px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 1.18rem;
+  font-weight: 600;
+  line-height: 1.25;
+  list-style: none;
+  cursor: pointer;
+}
+.faq-list summary::-webkit-details-marker {
+  display: none;
+}
+/* Flecha justo antes de la pregunta; gira al abrir. */
+.faq-list summary::before {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-right: 2px solid var(--mauve-dark);
+  border-bottom: 2px solid var(--mauve-dark);
+  rotate: -45deg;
+  content: "";
+}
+.faq-list details[open] > summary::before {
+  rotate: 45deg;
+}
+.faq-list summary:focus-visible {
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 2px;
+  border-radius: 16px;
+}
+.faq-answer p {
+  margin: 0;
+  padding: 0 20px 18px 41px;
+  font-size: 0.93rem;
+}
+.faq-answer strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.faq-list details::details-content {
+  interpolate-size: allow-keywords;
+  overflow: clip;
+  contain: layout;
+}
+.faq-list details:not([open])::details-content {
+  block-size: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .faq-list summary::before {
+    transition: rotate 0.2s;
+  }
+  .faq-list details::details-content {
+    transition: block-size 0.3s ease-in-out, content-visibility 0.3s allow-discrete;
+  }
+}
+.faq-more {
+  margin: 22px 0 0;
+  text-align: center;
+}
+.faq-more a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--mauve-dark);
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .faq {
+    padding: 44px 0;
+  }
+  .faq-list summary {
+    padding: 12px 16px;
+    font-size: 1.05rem;
+  }
+  .faq-answer p {
+    padding: 0 16px 16px 37px;
+    font-size: 0.88rem;
   }
 }
