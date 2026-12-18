@@ -58,7 +58,56 @@ function addToCart(
 
   saveCart(cart);
   flashAddedButton(id);
-  openCart();
+
+  // En celular y tablet no tapamos la página con el carrito completo:
+  // un aviso corto con acceso directo al carrito.
+  if (isTouchLayout()) {
+    showAddedToast(product);
+    bumpCartCount();
+  } else {
+    openCart();
+  }
+}
+
+function isTouchLayout() {
+  return window.matchMedia("(max-width: 900px)").matches;
+}
+
+function showAddedToast(product) {
+  let toast = document.getElementById("addedToast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.id = "addedToast";
+    toast.className = "cart-toast added-toast";
+    toast.setAttribute("role", "status");
+    toast.innerHTML = `
+      <span class="added-toast-text"></span>
+      <button type="button">Ver carrito</button>
+    `;
+    toast.querySelector("button").addEventListener("click", () => {
+      toast.classList.remove("show");
+      openCart();
+    });
+    document.body.appendChild(toast);
+  }
+
+  toast.querySelector(".added-toast-text").textContent = product
+    ? `✓ ${product.name} agregado`
+    : "✓ Agregado al carrito";
+  toast.classList.remove("show");
+  void toast.offsetWidth;
+  toast.classList.add("show");
+
+  clearTimeout(showAddedToast._timer);
+  showAddedToast._timer = setTimeout(() => toast.classList.remove("show"), 3200);
+}
+
+function bumpCartCount() {
+  document.querySelectorAll(".cart-count, .bottom-nav-cart").forEach((element) => {
+    element.classList.remove("bump");
+    void element.offsetWidth;
+    element.classList.add("bump");
+  });
 }
 
 function changeQuantity(lineId, amount) {
@@ -657,6 +706,138 @@ function injectCart() {
 }
 
 // El menú del celular funciona de inmediato, sin esperar al catálogo.
+/* ============================================================
+   EXPERIENCIA TIPO APP EN CELULAR Y TABLET
+   ============================================================ */
+
+const NAV_ICONS = {
+  home: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',
+  grid: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>',
+  wa: '<svg viewBox="0 0 32 32" aria-hidden="true" class="wa-icon"><path d="M16.02 3.2A12.8 12.8 0 0 0 5.1 22.67L3.2 28.8l6.3-1.84A12.8 12.8 0 1 0 16.02 3.2Zm0 23.25a10.42 10.42 0 0 1-5.3-1.45l-.38-.23-3.74 1.09 1.1-3.65-.25-.38a10.42 10.42 0 1 1 8.57 4.62Zm5.7-7.82c-.31-.16-1.82-.9-2.1-1-.28-.1-.48-.16-.69.16-.2.3-.79 1-.96 1.2-.18.21-.35.24-.66.08-.3-.15-1.27-.47-2.42-1.5-.9-.8-1.5-1.8-1.68-2.1-.17-.31-.02-.48.13-.63.13-.13.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.08-.16-.69-1.66-.95-2.28-.25-.6-.5-.51-.69-.52h-.59c-.2 0-.52.08-.8.38-.27.3-1.05 1.03-1.05 2.52 0 1.48 1.08 2.92 1.23 3.12.15.2 2.12 3.23 5.13 4.53.72.3 1.28.49 1.72.62.72.23 1.37.2 1.89-.12.58-.36 1.82-1.08 2.08-2.12.26-1.04.26-1.93.18-2.12-.07-.2-.27-.3-.58-.45Z"/></svg>',
+  bag: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+};
+
+// Barra fija abajo: Inicio · Buscar · Categorías · Carrito.
+function injectBottomNav() {
+  if (document.querySelector(".bottom-nav")) return;
+  const isHome = !document.body.dataset.category && document.getElementById("catalogo");
+
+  const nav = document.createElement("nav");
+  nav.className = "bottom-nav";
+  nav.setAttribute("aria-label", "Navegación principal");
+  nav.innerHTML = `
+    <a href="index.html" ${isHome ? 'aria-current="page"' : ""}>${NAV_ICONS.home}<span>Inicio</span></a>
+    <button type="button" data-bottom-search>${NAV_ICONS.search}<span>Buscar</span></button>
+    <button type="button" data-bottom-menu aria-expanded="false">${NAV_ICONS.grid}<span>Categorías</span></button>
+    <a href="https://wa.me/${WHATSAPP_NUMBER}" target="_blank" rel="noopener" class="bottom-nav-wa" data-bottom-wa>${NAV_ICONS.wa}<span>WhatsApp</span></a>
+    <button type="button" class="bottom-nav-cart" data-cart-toggle aria-label="Ver carrito">
+      ${NAV_ICONS.bag}<span>Carrito</span><b class="cart-count">0</b>
+    </button>
+  `;
+  document.body.appendChild(nav);
+  document.body.classList.add("has-bottom-nav");
+
+  const waLink = nav.querySelector("[data-bottom-wa]");
+  const updateWa = () => {
+    waLink.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(currentWhatsappMessage())}`;
+  };
+  ["pointerdown", "focus", "click"].forEach((type) => waLink.addEventListener(type, updateWa));
+  waLink.addEventListener("click", () =>
+    window.trackEvent?.("whatsapp/barra-inferior", "WhatsApp desde la barra inferior"),
+  );
+
+  nav.querySelector("[data-bottom-search]").addEventListener("click", () => {
+    const input =
+      document.getElementById("searchInput") || document.getElementById("siteSearch");
+    if (input) {
+      showHeader();
+      input.scrollIntoView({ block: "center", behavior: "smooth" });
+      input.focus({ preventScroll: true });
+    } else {
+      window.location.href = "index.html#catalogo";
+    }
+  });
+
+  nav.querySelector("[data-bottom-menu]").addEventListener("click", (event) => {
+    const menu = document.querySelector(".main-nav");
+    const toggle = document.getElementById("menuToggle");
+    if (!menu) return;
+    showHeader();
+    const open = menu.classList.toggle("open");
+    toggle?.setAttribute("aria-expanded", open ? "true" : "false");
+    event.currentTarget.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) window.scrollBy({ top: 0 });
+  });
+}
+
+// Fila de categorías deslizable debajo del título de cada categoría.
+const CATEGORY_CHIPS = [
+  ["entrega-inmediata", "Entrega inmediata"],
+  ["promociones", "Promociones"],
+  ["belleza", "Belleza"],
+  ["perfumes", "Perfumes"],
+  ["vitaminas", "Vitaminas"],
+  ["accesorios", "Accesorios"],
+];
+
+function injectCategoryChips() {
+  const current = document.body.dataset.category;
+  const hero = document.querySelector(".page-hero .container");
+  if (!current || !hero || hero.querySelector(".category-chips")) return;
+
+  const chips = document.createElement("nav");
+  chips.className = "category-chips";
+  chips.setAttribute("aria-label", "Otras categorías");
+  chips.innerHTML = CATEGORY_CHIPS.map(
+    ([slug, label]) =>
+      `<a href="${slug}.html" ${slug === current ? 'aria-current="page"' : ""}>${label}</a>`,
+  ).join("");
+  hero.appendChild(chips);
+
+  const active = chips.querySelector('[aria-current="page"]');
+  if (active) {
+    chips.scrollLeft = active.offsetLeft - (chips.clientWidth - active.offsetWidth) / 2;
+  }
+}
+
+// El encabezado se esconde al bajar y vuelve al subir (solo celular/tablet).
+function showHeader() {
+  document.querySelector(".site-header")?.classList.remove("header-hidden");
+}
+
+function setupAutoHideHeader() {
+  const header = document.querySelector(".site-header");
+  if (!header) return;
+  let lastY = window.scrollY;
+  let ticking = false;
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const menuOpen = document.querySelector(".main-nav")?.classList.contains("open");
+        if (!isTouchLayout() || menuOpen || y < 120) {
+          header.classList.remove("header-hidden");
+        } else if (y > lastY + 6) {
+          header.classList.add("header-hidden");
+        } else if (y < lastY - 6) {
+          header.classList.remove("header-hidden");
+        }
+        lastY = y;
+        ticking = false;
+      });
+    },
+    { passive: true },
+  );
+
+  // Si un campo recibe el foco, el encabezado vuelve a la vista.
+  document.addEventListener("focusin", showHeader);
+}
+
 function setupMenu() {
   const menuToggle = document.getElementById("menuToggle");
   const navigation = document.querySelector(".main-nav");
@@ -676,6 +857,9 @@ function setupMenu() {
 
 document.addEventListener("DOMContentLoaded", async () => {
   setupMenu();
+  injectBottomNav();
+  injectCategoryChips();
+  setupAutoHideHeader();
   await window.PRODUCTS_READY;
   injectCart();
 });

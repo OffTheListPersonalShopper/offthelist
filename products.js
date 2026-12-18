@@ -714,7 +714,7 @@ function renderProducts() {
           </div>
 
           <div class="product-body">
-            <h3>${name}</h3>
+            <h3 class="product-name" onclick="openProductModal('${id}')">${name}</h3>
             <p class="desc">${desc}</p>
             ${variantSwatches}
             ${sizeSelect}
@@ -737,6 +737,7 @@ function renderProducts() {
                   ? `<button
                 class="add-btn"
                 data-id="${id}"
+                aria-label="Agregar ${name} al carrito"
                 onclick="event.stopPropagation(); addProductFromCard('${id}')"
               >
                 Agregar
@@ -790,7 +791,24 @@ function resolveSelectedPrice(product, size) {
   return product.price;
 }
 
+// En celular las tarjetas son compactas (sin talla ni colores a la
+// vista): si el producto tiene opciones, el botón abre la ficha para
+// elegirlas ahí.
+function isCompactCatalog() {
+  return window.matchMedia("(max-width: 560px)").matches;
+}
+
 function addProductFromCard(id) {
+  const compactProduct = PRODUCT_INDEX[id];
+  if (
+    compactProduct &&
+    isCompactCatalog() &&
+    (compactProduct.sizes.length || compactProduct.variants.length > 1)
+  ) {
+    openProductModal(id);
+    return;
+  }
+
   const sizeElement = document.querySelector(
     `[data-size-for="${CSS.escape(id)}"]`,
   );
