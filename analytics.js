@@ -9,7 +9,7 @@
    Si la persona rechaza las cookies, no se cuenta nada.
    ============================================================ */
 
-const GOATCOUNTER_CODE = "";
+const GOATCOUNTER_CODE = "offthelist";
 
 (function () {
   function rejected() {
