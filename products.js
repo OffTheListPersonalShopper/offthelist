@@ -135,6 +135,7 @@ const KNOWN_BRANDS = [
   "Youtheory", "NeoCell", "Natrol", "Stanley", "Kirkland", "Vaseline", "Carmex", "Medicube",
   "Listerine", "Lattafa", "Afnan", "Armaf", "Dove", "EOS", "e.l.f.", "Nair", "PINK",
   "O Positiv", "Candy Baby", "Bath & Body Works", "Sol de Janeiro", "Olay", "CeraVe",
+  "Guess", "Karl Lagerfeld", "Calvin Klein", "Michael Kors", "Tommy Hilfiger", "Steve Madden",
 ];
 
 function normalizeBrandText(text) {
