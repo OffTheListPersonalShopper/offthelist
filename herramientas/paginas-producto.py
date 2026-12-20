@@ -185,7 +185,9 @@ def main() -> None:
                 "desc": str(fila.get("desc") or "").strip(),
                 "precio": precio,
                 "original": original,
-                "desde": bool(re.search(r":", str(fila.get("sizes") or ""))),
+                "desde": bool(re.search(r":", str(fila.get("sizes") or "")))
+                or "calzado" in categorias
+                or str(fila.get("desde") or "").strip().lower() in ("si", "sí", "x"),
                 "img": str(fila.get("img") or "").strip(),
                 "disponible": str(fila.get("stock") or "").lower() != "no",
                 "categoria": categoria,

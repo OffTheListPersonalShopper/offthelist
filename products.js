@@ -54,6 +54,10 @@ let currentSearch = "";
 let currentSort = "default";
 let currentBrand = "";
 let currentPrice = "";
+let currentGender = "";
+
+// Testimonios de clientas (filas del Sheet con categoría "testimonio").
+let SHEET_TESTIMONIALS = [];
 
 // Rangos del filtro de precio (en pesos).
 const PRICE_RANGES = [
@@ -219,8 +223,26 @@ function addProduct(product) {
   const tag = String(product.etiqueta || product.badge || "").trim();
   const discount = onSale ? Math.round((1 - price / originalPrice) * 100) : 0;
 
+  // Dama / Unisex / Hombre: columna "genero" o, si no está, lo que diga
+  // el nombre o la descripción.
+  const genderText = String(product.genero || product.gender || "").trim().toLowerCase()
+    || `${product.name} ${product.desc}`.toLowerCase();
+  const gender = /\bunisex\b/.test(genderText)
+    ? "Unisex"
+    : /\b(dama|mujer|mujeres)\b/.test(genderText)
+      ? "Dama"
+      : /\b(hombre|caballero|hombres)\b/.test(genderText)
+        ? "Hombre"
+        : "";
+  const yes = (value) => /^(si|sí|yes|x|1|true)$/i.test(String(value || "").trim());
+
   const item = {
     id: String(product.id),
+    gender,
+    // "Desde $…": precio por presentación, columna "desde" = si, o calzado
+    // (el precio puede cambiar según la talla o el modelo).
+    priceFrom: hasSizePricing || yes(product.desde) || categories.includes("calzado"),
+    usSizes: sizes.some((size) => /^US\s?\d/i.test(size)),
     brand: guessBrand(product),
     badge: tag || (discount >= 5 ? `-${discount}%` : ""),
     gallery: mainImg ? [mainImg, ...extraImgs] : extraImgs,
@@ -298,6 +320,13 @@ function buildCatalog(products) {
     )
     .map((row) => String(row.name).trim());
   window.setAnnouncements?.(SHEET_ANNOUNCEMENTS);
+  SHEET_TESTIMONIALS = products.filter(
+    (row) =>
+      String(row.category || "").trim().toLowerCase() === "testimonio" &&
+      String(row.active).toLowerCase() !== "no" &&
+      String(row.desc || "").trim(),
+  );
+  renderTestimonials();
   products.forEach((product) => {
     if (!product.id || !product.category) return;
     if (String(product.active).toLowerCase() === "no") return;
@@ -403,6 +432,10 @@ function getCurrentProducts() {
 
   if (currentBrand) {
     items = items.filter((product) => product.brand === currentBrand);
+  }
+
+  if (currentGender) {
+    items = items.filter((product) => product.gender === currentGender);
   }
 
   if (currentPrice) {
@@ -730,7 +763,7 @@ function renderProducts() {
   renderFilters();
   const products = getCurrentProducts();
 
-  if (!products.length && (currentBrand || currentPrice) && !currentSearch.trim()) {
+  if (!products.length && (currentBrand || currentPrice || currentGender) && !currentSearch.trim()) {
     grid.innerHTML = `
       <div class="empty-message">
         <h3>Sin resultados con esos filtros</h3>
@@ -787,6 +820,7 @@ function renderProducts() {
               )
               .join("")}
           </select>
+          ${product.usSizes ? SIZE_GUIDE_LINK : ""}
         `
         : "";
 
@@ -827,7 +861,7 @@ function renderProducts() {
                     : ""
                 }
                 <span class="price" data-price-for="${id}" data-price-scope="card">${
-                  product.hasSizePricing
+                  product.priceFrom
                     ? `Desde ${formatCOP(product.price)}`
                     : formatCOP(product.price)
                 }</span>
@@ -862,6 +896,7 @@ function renderProducts() {
 function clearCatalogFilters() {
   currentBrand = "";
   currentPrice = "";
+  currentGender = "";
   renderProducts();
 }
 
@@ -1009,12 +1044,29 @@ function renderFilters() {
     (count || grid).before(wrap);
   }
   if (currentBrand && !brands.includes(currentBrand)) currentBrand = "";
+  const genders = ["Dama", "Unisex", "Hombre"].filter((gender) =>
+    all.some((product) => product.gender === gender),
+  );
+  if (currentGender && !genders.includes(currentGender)) currentGender = "";
 
-  const signature = JSON.stringify([brands, ranges.map((r) => r[0]), currentBrand, currentPrice]);
+  const signature = JSON.stringify([brands, ranges.map((r) => r[0]), genders, currentBrand, currentPrice, currentGender]);
   if (wrap.dataset.signature === signature) return;
   wrap.dataset.signature = signature;
 
   wrap.innerHTML = `
+    ${
+      genders.length >= 2
+        ? `<div class="filter-chips filter-gender" role="group" aria-label="Filtrar por tipo">
+        <button type="button" class="filter-chip" aria-pressed="${!currentGender}" data-gender="">Todos</button>
+        ${genders
+          .map(
+            (gender) =>
+              `<button type="button" class="filter-chip" aria-pressed="${gender === currentGender}" data-gender="${gender}">${gender}</button>`,
+          )
+          .join("")}
+      </div>`
+        : ""
+    }
     ${
       brands.length >= 2
         ? `<div class="filter-chips" role="group" aria-label="Filtrar por marca">
@@ -1045,6 +1097,12 @@ function renderFilters() {
   wrap.querySelectorAll("[data-brand]").forEach((button) =>
     button.addEventListener("click", () => {
       currentBrand = button.dataset.brand;
+      renderProducts();
+    }),
+  );
+  wrap.querySelectorAll("[data-gender]").forEach((button) =>
+    button.addEventListener("click", () => {
+      currentGender = button.dataset.gender;
       renderProducts();
     }),
   );
@@ -1252,7 +1310,7 @@ function openProductModal(id) {
   } else {
     priceOriginalEl.hidden = true;
   }
-  priceEl.textContent = product.hasSizePricing
+  priceEl.textContent = product.priceFrom
     ? `Desde ${formatCOP(product.price)}`
     : formatCOP(product.price);
 
@@ -1287,6 +1345,7 @@ function openProductModal(id) {
           )
           .join("")}
       </select>
+      ${product.usSizes ? SIZE_GUIDE_LINK : ""}
     `;
   } else {
     sizeWrap.innerHTML = "";
@@ -1529,3 +1588,81 @@ setInterval(async () => {
     maybeOpenDeepLinkedProduct();
   }
 }, 45000);
+
+// ---------- Guía de tallas (calzado en tallas US) ----------
+const SIZE_GUIDE_LINK =
+  '<button type="button" class="size-guide-link" onclick="openSizeGuide()">¿Cuál es mi talla?</button>';
+
+const SIZE_GUIDE_ROWS = {
+  // [US, largo del pie en cm, talla colombiana aproximada]
+  Dama: [
+    ["5", "22", "34"], ["5.5", "22.5", "34.5"], ["6", "23", "35"], ["6.5", "23.5", "35.5"],
+    ["7", "24", "36"], ["7.5", "24.5", "37"], ["8", "25", "37.5"], ["8.5", "25.5", "38"],
+    ["9", "26", "39"], ["9.5", "26.5", "39.5"], ["10", "27", "40"],
+  ],
+  "Unisex / hombre": [
+    ["6", "24", "37"], ["6.5", "24.5", "37.5"], ["7", "25", "38"], ["7.5", "25.5", "39"],
+    ["8", "26", "39.5"], ["8.5", "26.5", "40"], ["9", "27", "41"], ["9.5", "27.5", "41.5"],
+    ["10", "28", "42"], ["10.5", "28.5", "42.5"], ["11", "29", "43"],
+  ],
+};
+
+function openSizeGuide() {
+  let dialog = document.getElementById("sizeGuide");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "sizeGuide";
+    dialog.className = "size-guide";
+    dialog.setAttribute("aria-labelledby", "sizeGuideTitle");
+    dialog.innerHTML = `
+      <div class="size-guide-head">
+        <h3 id="sizeGuideTitle">¿Cuál es mi talla?</h3>
+        <button type="button" class="cart-close" aria-label="Cerrar guía de tallas" onclick="this.closest('dialog').close()">×</button>
+      </div>
+      <p class="size-guide-tip">Mide tu pie de talón a punta en centímetros y busca ese largo en la tabla. Las tallas colombianas son aproximadas: si estás entre dos tallas, escríbenos y te asesoramos.</p>
+      ${Object.entries(SIZE_GUIDE_ROWS)
+        .map(
+          ([title, rows]) => `
+        <h4>${title}</h4>
+        <div class="size-guide-table-wrap">
+          <table class="size-guide-table">
+            <thead><tr><th scope="col">US</th><th scope="col">Pie (cm)</th><th scope="col">Colombia</th></tr></thead>
+            <tbody>${rows.map(([us, cm, col]) => `<tr><td>${us}</td><td>${cm}</td><td>${col}</td></tr>`).join("")}</tbody>
+          </table>
+        </div>`,
+        )
+        .join("")}
+      <a class="btn btn-primary size-guide-help" target="_blank" rel="noopener" href="https://api.whatsapp.com/send?phone=16465381517&text=${encodeURIComponent("Hola Off the List ✨ ¿Me ayudas a elegir mi talla de calzado?")}">Pedir ayuda por WhatsApp</a>
+    `;
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+    document.body.appendChild(dialog);
+  }
+  dialog.showModal();
+  window.trackEvent?.("tallas/abrir");
+}
+
+// ---------- Testimonios de clientas ----------
+// En el Sheet: una fila con category "testimonio", name = nombre de la
+// clienta (y ciudad si quiere), desc = lo que dijo, img = foto opcional
+// (de la entrega o captura del mensaje). Solo se muestran si existen.
+function renderTestimonials() {
+  const section = document.getElementById("testimonios");
+  if (!section) return;
+  const list = section.querySelector(".testimonial-list");
+  if (!SHEET_TESTIMONIALS.length) {
+    section.hidden = true;
+    return;
+  }
+  list.innerHTML = SHEET_TESTIMONIALS.map((row) => {
+    const img = optimizedImg(row.img);
+    return `
+      <figure class="testimonial">
+        ${img ? `<img src="${escapeHtml(img)}" alt="" loading="lazy" decoding="async">` : ""}
+        <blockquote>${escapeHtml(row.desc)}</blockquote>
+        <figcaption>${escapeHtml(row.name || "Clienta Off the List")}</figcaption>
+      </figure>`;
+  }).join("");
+  section.hidden = false;
+}
