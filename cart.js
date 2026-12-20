@@ -777,6 +777,7 @@ function injectBottomNav() {
 // Fila de categorías deslizable debajo del título de cada categoría.
 const CATEGORY_CHIPS = [
   ["entrega-inmediata", "Entrega inmediata"],
+  ["calzado", "Calzado"],
   ["promociones", "Promociones"],
   ["belleza", "Belleza"],
   ["perfumes", "Perfumes"],

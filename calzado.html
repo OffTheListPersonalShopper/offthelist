@@ -6,13 +6,13 @@
     <title>Calzado | Off the List</title>
     <meta
       name="description"
-      content="Calzado 100% original de marcas de Estados Unidos, con envío a Colombia. Muy pronto en Off the List."
+      content="Tenis y calzado 100% original de marcas de Estados Unidos como Guess, Karl Lagerfeld y Calvin Klein, con envío a Colombia. Pide por WhatsApp con Off the List."
     />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Calzado | Off the List" />
     <meta
       property="og:description"
-      content="Calzado 100% original de marcas de Estados Unidos, con envío a Colombia. Muy pronto en Off the List."
+      content="Tenis y calzado 100% original de marcas de Estados Unidos como Guess, Karl Lagerfeld y Calvin Klein, con envío a Colombia. Pide por WhatsApp con Off the List."
     />
     <meta property="og:url" content="https://offthelistpersonalshopper.github.io/offthelist/calzado.html" />
     <meta property="og:site_name" content="Off the List" />
@@ -27,7 +27,7 @@
     <meta name="twitter:title" content="Calzado | Off the List" />
     <meta
       name="twitter:description"
-      content="Calzado 100% original de marcas de Estados Unidos, con envío a Colombia. Muy pronto en Off the List."
+      content="Tenis y calzado 100% original de marcas de Estados Unidos como Guess, Karl Lagerfeld y Calvin Klein, con envío a Colombia. Pide por WhatsApp con Off the List."
     />
     <link rel="icon" type="image/png" sizes="32x32" href="multimedia/marca/favicon-32.png" />
     <link rel="apple-touch-icon" href="multimedia/marca/favicon-180.png" />
@@ -36,7 +36,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=a7b16ce5" />
+    <link rel="stylesheet" href="styles.css?v=cc3feb85" />
     <script type="application/ld+json">
     {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://offthelistpersonalshopper.github.io/offthelist/"}, {"@type": "ListItem", "position": 2, "name": "Calzado", "item": "https://offthelistpersonalshopper.github.io/offthelist/calzado.html"}]}
     </script>
@@ -65,16 +65,7 @@
               );
             "
             >Ropa <span class="soon-tag">Pronto</span></a
-          ><a
-            href="#"
-            class="disabled-link"
-            onclick="
-              event.preventDefault();
-              showSgToast(
-                'Muy pronto vamos a tener esta sección disponible 🕒',
-              );
-            "
-            >Calzado <span class="soon-tag">Pronto</span></a
+          ><a class="active" href="calzado.html">Calzado</a
           ><a href="accesorios.html">Accesorios</a
           ><a href="belleza.html">Belleza</a><a href="perfumes.html">Perfumes</a
           ><a href="vitaminas.html">Vitaminas</a>
@@ -90,21 +81,40 @@
     <main>
       <section class="page-hero">
         <div class="container">
-          <p class="eyebrow">Muy pronto</p>
+          <p class="eyebrow">Compra original</p>
           <h1>Calzado</h1>
           <p>
-            Estamos preparando esta sección. Muy pronto vas a poder ver aquí
-            nuestro calzado 100% original.
+            Tenis y calzado 100% original para dama y unisex, de marcas como
+            Guess, Karl Lagerfeld y Calvin Klein.
           </p>
-          <p>
-            Mientras tanto, escríbenos por
-            <a
-              href="https://api.whatsapp.com/send?phone=16465381517&text=Hola%20Off%20the%20List%2C%20quiero%20consultar%20por%20calzado."
-              target="_blank"
-              >WhatsApp</a
+        </div>
+      </section>
+      <section class="product-section" aria-labelledby="productsTitle">
+        <div class="container">
+          <h2 class="visually-hidden" id="productsTitle">Productos</h2>
+          <div class="search-sort-row">
+            <input
+              id="searchInput"
+              type="search"
+              aria-label="Buscar productos"
+              placeholder="Buscar calzado..."
+            />
+            <select id="sortSelect" aria-label="Ordenar productos">
+              <option value="default">Ordenar por</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+            </select>
+            <button
+              id="refreshBtn"
+              type="button"
+              class="btn btn-outline"
+              onclick="refreshProductsNow()"
             >
-            y con gusto te ayudamos.
-          </p>
+              Actualizar
+            </button>
+          </div>
+          <p id="productCount" class="product-count"></p>
+          <div id="productGrid" class="product-grid"></div>
         </div>
       </section>
     </main>
@@ -137,16 +147,7 @@
               );
             "
             >Ropa <span class="soon-tag">Pronto</span></a
-          ><a
-            href="#"
-            class="disabled-link"
-            onclick="
-              event.preventDefault();
-              showSgToast(
-                'Muy pronto vamos a tener esta sección disponible 🕒',
-              );
-            "
-            >Calzado <span class="soon-tag">Pronto</span></a
+          ><a href="calzado.html">Calzado</a
           ><a href="accesorios.html">Accesorios</a
           ><a href="belleza.html">Belleza</a><a href="perfumes.html">Perfumes</a
           ><a href="vitaminas.html">Vitaminas</a>
@@ -175,10 +176,10 @@
     </footer>
 
     <script src="image-manifest.js?v=ac738ca4"></script>
-    <script src="products.js?v=a853e185"></script>
-    <script src="cart.js?v=be1c4751"></script>
-    <script src="favoritos.js?v=c87942fb"></script>
-    <script src="cookies.js?v=2ec0cf77"></script>
+    <script src="products.js?v=e3e3f3d0"></script>
+    <script src="cart.js?v=dd474620"></script>
+    <script src="favoritos.js?v=26599490"></script>
+    <script src="cookies.js?v=7a04893e"></script>
     <script src="analytics.js?v=0d3e0c33"></script>
   </body>
 </html>
