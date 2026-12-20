@@ -550,7 +550,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
    "active": "si",
-   "variants": "Negro|multimedia/entrega_inmediata/guess-tenis-malla-negro.jpg, Gris|multimedia/entrega_inmediata/guess-tenis-malla-gris.jpg, Rosado|multimedia/entrega_inmediata/guess-tenis-malla-rosado.jpg"
+   "variants": "Negro|multimedia/entrega_inmediata/guess-tenis-malla-negro.jpg, Gris|multimedia/entrega_inmediata/guess-tenis-malla-gris.jpg, Rosado|multimedia/entrega_inmediata/guess-tenis-malla-rosado.jpg",
+   "marca": "Guess"
   },
   {
    "id": "karl-lagerfeld-tenis-choupette",
@@ -562,7 +563,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
    "active": "si",
-   "variants": "Blanco y negro|multimedia/entrega_inmediata/karl-lagerfeld-tenis-cordones-negro.jpg, Blanco y rosado|multimedia/entrega_inmediata/karl-lagerfeld-tenis-cordones-rosado.jpg"
+   "variants": "Blanco y negro|multimedia/entrega_inmediata/karl-lagerfeld-tenis-cordones-negro.jpg, Blanco y rosado|multimedia/entrega_inmediata/karl-lagerfeld-tenis-cordones-rosado.jpg",
+   "marca": "Karl Lagerfeld"
   },
   {
    "id": "calvin-klein-tenis-blanco-negro",
@@ -574,7 +576,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10, US 10.5, US 11",
    "active": "si",
-   "variants": ""
+   "variants": "",
+   "marca": "Calvin Klein"
   },
   {
    "id": "guess-tenis-monograma-dama",
@@ -586,7 +589,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
    "active": "si",
-   "variants": ""
+   "variants": "",
+   "marca": "Guess"
   },
   {
    "id": "karl-lagerfeld-tenis-paris",
@@ -598,7 +602,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
    "active": "si",
-   "variants": "Blanco|multimedia/entrega_inmediata/karl-lagerfeld-tenis-paris-blanco.jpg, Negro|multimedia/entrega_inmediata/karl-lagerfeld-tenis-paris-negro.jpg"
+   "variants": "Blanco|multimedia/entrega_inmediata/karl-lagerfeld-tenis-paris-blanco.jpg, Negro|multimedia/entrega_inmediata/karl-lagerfeld-tenis-paris-negro.jpg",
+   "marca": "Karl Lagerfeld"
   },
   {
    "id": "calvin-klein-jeans-tenis-blanco",
@@ -610,7 +615,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10, US 10.5, US 11",
    "active": "si",
-   "variants": ""
+   "variants": "",
+   "marca": "Calvin Klein"
   },
   {
    "id": "calvin-klein-tenis-monograma-negro",
@@ -622,7 +628,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10, US 10.5, US 11",
    "active": "si",
-   "variants": ""
+   "variants": "",
+   "marca": "Calvin Klein"
   },
   {
    "id": "guess-tenis-rojo-blanco",
@@ -634,7 +641,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
    "active": "si",
-   "variants": ""
+   "variants": "",
+   "marca": "Guess"
   },
   {
    "id": "guess-tenis-logo-blanco-dama",
@@ -646,7 +654,8 @@
    "stock": "si",
    "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
    "active": "si",
-   "variants": ""
+   "variants": "",
+   "marca": "Guess"
   }
  ]
 }
