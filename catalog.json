@@ -539,6 +539,114 @@
    "sizes": "1 unidad:8000, 6 unidades:46000, 10 unidades:74000",
    "active": "si",
    "variants": ""
+  },
+  {
+   "id": "guess-tenis-malla-dama",
+   "name": "Tenis Guess de malla para dama",
+   "desc": "Tenis Guess originales para dama, con malla transpirable, plataforma y logo triangular metálico. Disponibles en todas las tallas y en tres colores.",
+   "price": 270000,
+   "img": "multimedia/entrega_inmediata/guess-tenis-malla-negro.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
+   "active": "si",
+   "variants": "Negro|multimedia/entrega_inmediata/guess-tenis-malla-negro.jpg, Gris|multimedia/entrega_inmediata/guess-tenis-malla-gris.jpg, Rosado|multimedia/entrega_inmediata/guess-tenis-malla-rosado.jpg"
+  },
+  {
+   "id": "karl-lagerfeld-tenis-choupette",
+   "name": "Tenis Karl Lagerfeld Choupette",
+   "desc": "Tenis blancos Karl Lagerfeld Paris con la gatita Choupette, cordones tejidos y letras KARL. Originales, disponibles en todas las tallas.",
+   "price": 260000,
+   "img": "multimedia/entrega_inmediata/karl-lagerfeld-tenis-cordones-negro.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
+   "active": "si",
+   "variants": "Blanco y negro|multimedia/entrega_inmediata/karl-lagerfeld-tenis-cordones-negro.jpg, Blanco y rosado|multimedia/entrega_inmediata/karl-lagerfeld-tenis-cordones-rosado.jpg"
+  },
+  {
+   "id": "calvin-klein-tenis-blanco-negro",
+   "name": "Tenis Calvin Klein blanco y negro",
+   "desc": "Tenis unisex Calvin Klein en blanco y negro con logo CK perforado. Originales, disponibles en todas las tallas.",
+   "price": 200000,
+   "img": "multimedia/entrega_inmediata/calvin-klein-tenis-blanco-negro.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10, US 10.5, US 11",
+   "active": "si",
+   "variants": ""
+  },
+  {
+   "id": "guess-tenis-monograma-dama",
+   "name": "Tenis Guess monograma beige para dama",
+   "desc": "Tenis Guess originales para dama con el monograma 4G de la marca en tonos beige y rosado, y placa dorada. Disponibles en todas las tallas.",
+   "price": 250000,
+   "img": "multimedia/entrega_inmediata/guess-tenis-logo-beige.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
+   "active": "si",
+   "variants": ""
+  },
+  {
+   "id": "karl-lagerfeld-tenis-paris",
+   "name": "Tenis Karl Lagerfeld Paris con apliques",
+   "desc": "Tenis sin cordones Karl Lagerfeld Paris con apliques metálicos de Karl, Choupette y corazones. Originales para dama, disponibles en todas las tallas.",
+   "price": 270000,
+   "img": "multimedia/entrega_inmediata/karl-lagerfeld-tenis-paris-blanco.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
+   "active": "si",
+   "variants": "Blanco|multimedia/entrega_inmediata/karl-lagerfeld-tenis-paris-blanco.jpg, Negro|multimedia/entrega_inmediata/karl-lagerfeld-tenis-paris-negro.jpg"
+  },
+  {
+   "id": "calvin-klein-jeans-tenis-blanco",
+   "name": "Tenis Calvin Klein Jeans blancos",
+   "desc": "Tenis unisex Calvin Klein Jeans totalmente blancos con logo CK en relieve. Originales, disponibles en todas las tallas.",
+   "price": 200000,
+   "img": "multimedia/entrega_inmediata/calvin-klein-tenis-ck-blanco.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10, US 10.5, US 11",
+   "active": "si",
+   "variants": ""
+  },
+  {
+   "id": "calvin-klein-tenis-monograma-negro",
+   "name": "Tenis Calvin Klein monograma negro",
+   "desc": "Tenis unisex Calvin Klein en negro con monograma de la marca y suela blanca. Originales, disponibles en todas las tallas.",
+   "price": 250000,
+   "img": "multimedia/entrega_inmediata/calvin-klein-tenis-monograma-negro.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10, US 10.5, US 11",
+   "active": "si",
+   "variants": ""
+  },
+  {
+   "id": "guess-tenis-rojo-blanco",
+   "name": "Tenis Guess rojo y blanco para dama",
+   "desc": "Tenis Guess originales para dama en rojo y blanco con logo triangular. Disponibles en todas las tallas.",
+   "price": 230000,
+   "img": "multimedia/entrega_inmediata/guess-tenis-rojo-blanco.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
+   "active": "si",
+   "variants": ""
+  },
+  {
+   "id": "guess-tenis-logo-blanco-dama",
+   "name": "Tenis Guess blancos con logo en relieve para dama",
+   "desc": "Tenis Guess originales para dama, blancos con el logo de la marca en relieve, talón negro y placa dorada. Disponibles en todas las tallas.",
+   "price": 250000,
+   "img": "multimedia/entrega_inmediata/guess-tenis-logo-blanco.jpg",
+   "category": "entrega-inmediata",
+   "stock": "si",
+   "sizes": "US 5, US 5.5, US 6, US 6.5, US 7, US 7.5, US 8, US 8.5, US 9, US 9.5, US 10",
+   "active": "si",
+   "variants": ""
   }
  ]
 }
