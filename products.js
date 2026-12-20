@@ -798,10 +798,6 @@ function renderProducts() {
             class="product-media sg-clickable-media"
             data-media-for="${id}"
             onclick="openProductModal('${id}')"
-            role="button"
-            tabindex="0"
-            aria-label="Ver ${name} en grande"
-            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openProductModal('${id}');}"
           >
             <button
               type="button"
@@ -818,7 +814,7 @@ function renderProducts() {
           </div>
 
           <div class="product-body">
-            <h3 class="product-name" onclick="openProductModal('${id}')">${name}</h3>
+            <h3 class="product-name"><button type="button" class="product-name-btn" onclick="openProductModal('${id}')">${name}</button></h3>
             <p class="desc">${desc}</p>
             ${variantSwatches}
             ${sizeSelect}

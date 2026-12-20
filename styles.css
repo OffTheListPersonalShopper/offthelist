@@ -169,7 +169,6 @@ h4 {
 }
 
 .disabled-link {
-  opacity: 0.7;
   cursor: not-allowed;
 }
 
@@ -3470,4 +3469,19 @@ a.btn.btn-block[hidden] {
   .nav-wrap {
     gap: 14px;
   }
+}
+
+/* Nombre del producto como botón accesible (teclado y lector de pantalla) */
+.product-name-btn {
+  all: unset;
+  cursor: pointer;
+  display: inline;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+.product-name-btn:focus-visible {
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 3px;
+  border-radius: 4px;
 }

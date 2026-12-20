@@ -408,14 +408,17 @@ function renderCart() {
     return;
   }
 
+  const esc = (v) =>
+    String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" })[c]);
+
   itemsElement.innerHTML = validLines
     .map((line) => {
       const product = findProduct(line.id);
 
       const lineImgSrc = line.variantImg || product.img;
       const image = lineImgSrc
-        ? `<img src="${lineImgSrc}" alt="${product.name}">`
-        : `<span>${product.name.charAt(0)}</span>`;
+        ? `<img src="${esc(lineImgSrc)}" alt="">`
+        : `<span aria-hidden="true">${esc(product.name.charAt(0))}</span>`;
 
       const unitPrice = line.price != null ? line.price : product.price;
 
@@ -430,15 +433,15 @@ function renderCart() {
 
           <div class="line-info">
             <h5>
-              ${product.name}
-              ${line.variant ? `<small> · ${line.variant}</small>` : ""}
-              ${line.size ? `<small> · ${line.size}</small>` : ""}
+              ${esc(product.name)}
+              ${line.variant ? `<small> · ${esc(line.variant)}</small>` : ""}
+              ${line.size ? `<small> · ${esc(line.size)}</small>` : ""}
             </h5>
 
             <div class="line-qty">
-              <button class="qty-btn" onclick="changeQuantity('${line.lineId}', -1)">−</button>
+              <button type="button" class="qty-btn" aria-label="Quitar uno" onclick="changeQuantity('${line.lineId}', -1)">−</button>
               <span>${line.quantity}</span>
-              <button class="qty-btn" onclick="changeQuantity('${line.lineId}', 1)">+</button>
+              <button type="button" class="qty-btn" aria-label="Agregar uno" onclick="changeQuantity('${line.lineId}', 1)">+</button>
             </div>
 
             <button class="line-remove" onclick="removeFromCart('${line.lineId}')">
@@ -583,7 +586,7 @@ function injectCart() {
   overlay.className = "cart-overlay";
   overlay.addEventListener("click", closeCart);
 
-  const drawer = document.createElement("aside");
+  const drawer = document.createElement("div");
   drawer.id = "cartDrawer";
   drawer.className = "cart-drawer";
   drawer.setAttribute("role", "dialog");

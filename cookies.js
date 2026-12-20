@@ -34,7 +34,7 @@
     const banner = document.createElement("div");
     banner.id = "sgCookieBanner";
     banner.className = "sg-cookie-banner";
-    banner.setAttribute("role", "dialog");
+    banner.setAttribute("role", "region");
     banner.setAttribute("aria-live", "polite");
     banner.setAttribute("aria-label", "Aviso de cookies");
 

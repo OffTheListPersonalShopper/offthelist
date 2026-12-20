@@ -166,7 +166,7 @@ function injectWishlist() {
   overlay.className = "cart-overlay";
   overlay.addEventListener("click", closeWishlist);
 
-  const drawer = document.createElement("aside");
+  const drawer = document.createElement("div");
   drawer.id = "wishDrawer";
   drawer.className = "cart-drawer wish-drawer";
   drawer.setAttribute("role", "dialog");
