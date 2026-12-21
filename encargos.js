@@ -20,6 +20,49 @@
     if (show) input.focus();
   };
 
+  // ---------- Cotizador estimado ----------
+  // Precio en la tienda (USD) × dólar del día × un margen que cubre
+  // impuesto de la tienda, envío a Colombia y servicio. Es solo una
+  // guía: el precio final se confirma por WhatsApp. Ajusta aquí:
+  const COTIZADOR = {
+    margenMin: 1.35, // precio final ≈ 35% más que el precio en pesos
+    margenMax: 1.6, //  hasta 60% más (productos pesados o con impuesto alto)
+    dolarRespaldo: 3500, // si no se puede consultar el dólar del día
+  };
+  let dolarHoy = COTIZADOR.dolarRespaldo;
+  fetch("https://open.er-api.com/v6/latest/USD")
+    .then((response) => (response.ok ? response.json() : null))
+    .then((data) => {
+      const rate = Number(data?.rates?.COP);
+      if (rate > 1000 && rate < 10000) dolarHoy = rate;
+      updateEstimate();
+    })
+    .catch(() => {});
+  const roundTo = (value, step) => Math.round(value / step) * step;
+  function estimateText() {
+    const usdInput = document.getElementById("encargoUsd");
+    const qtyInput = document.getElementById("encargoCantidad");
+    if (!usdInput) return "";
+    const usd = parseFloat(String(usdInput.value).replace(",", "."));
+    if (!(usd > 0 && usd <= 5000)) return "";
+    const qty = Math.max(1, Math.min(50, parseInt(qtyInput?.value, 10) || 1));
+    const base = usd * qty * dolarHoy;
+    const min = roundTo(base * COTIZADOR.margenMin, 1000);
+    const max = roundTo(base * COTIZADOR.margenMax, 1000);
+    return `Estimado: ${formatCOP(min)} a ${formatCOP(max)}`;
+  }
+  function updateEstimate() {
+    const out = document.getElementById("encargoEstimado");
+    if (!out) return;
+    const text = estimateText();
+    out.innerHTML = text
+      ? `<strong>${text}</strong><span>Es una guía. Te confirmamos el precio exacto por WhatsApp.</span>`
+      : "";
+  }
+  ["encargoUsd", "encargoCantidad"].forEach((id) =>
+    document.getElementById(id)?.addEventListener("input", updateEstimate),
+  );
+
   // ---------- Pedir algo por enlace ----------
   const form = document.getElementById("encargoForm");
   if (form) {
@@ -52,6 +95,8 @@
       if (detail) message += `• Talla, color o tono: ${detail}\n`;
       message += `• Cantidad: ${qty}\n`;
       if (where) message += `• Ciudad: ${where}\n`;
+      const usdValue = document.getElementById("encargoUsd")?.value.trim();
+      if (usdValue) message += `• Precio en la tienda: US$${usdValue} (${estimateText().toLowerCase()})\n`;
       message += "\n¿Me cotizas el precio final?";
       const ref = window.referralCode?.();
       if (ref) message += `\n\nMe invitó una amiga con el código: ${ref}`;

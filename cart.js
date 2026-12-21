@@ -332,7 +332,7 @@ function renderRelatedProducts(cart) {
         .map((product) => {
           const name = escapeHtml(product.name);
           const image = product.img
-            ? `<img src="${escapeHtml(product.img)}" alt="${name}" loading="lazy" decoding="async">`
+            ? `<img src="${escapeHtml(smallImg(product.img))}" alt="${name}" loading="lazy" decoding="async">`
             : `<span>${name.charAt(0)}</span>`;
 
           return `
@@ -417,7 +417,7 @@ function renderCart() {
 
       const lineImgSrc = line.variantImg || product.img;
       const image = lineImgSrc
-        ? `<img src="${esc(lineImgSrc)}" alt="">`
+        ? `<img src="${esc(smallImg(optimizedImg(lineImgSrc)))}" alt="">`
         : `<span aria-hidden="true">${esc(product.name.charAt(0))}</span>`;
 
       const unitPrice = line.price != null ? line.price : product.price;

@@ -33,10 +33,9 @@
     <link rel="apple-touch-icon" href="multimedia/marca/favicon-180.png" />
     <meta name="theme-color" content="#fbf6ef" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" />
-    <link rel="stylesheet" href="styles.css?v=c65125e8" />
+    <link rel="preload" href="fuentes/cormorant-garamond-normal-latin-3.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fuentes/jost-normal-latin-5.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="styles.css?v=f61749fe" />
     <script type="application/ld+json">
     {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": "https://offthelistpersonalshopper.github.io/offthelist/"}, {"@type": "ListItem", "position": 2, "name": "Encargos", "item": "https://offthelistpersonalshopper.github.io/offthelist/encargos.html"}]}
     </script>
@@ -131,6 +130,11 @@
                 <label for="encargoCantidad">Cantidad</label>
                 <input id="encargoCantidad" name="cantidad" type="number" inputmode="numeric" min="1" max="50" value="1" />
               </div>
+            </div>
+            <div class="field">
+              <label for="encargoUsd">Precio en la tienda <span class="optional">(en dólares, si lo sabes)</span></label>
+              <input id="encargoUsd" name="usd" type="number" inputmode="decimal" min="1" max="5000" step="0.01" placeholder="Ej.: 45" aria-describedby="encargoEstimado" />
+              <p class="estimate" id="encargoEstimado" aria-live="polite"></p>
             </div>
             <div class="field">
               <label for="encargoCiudad">Ciudad de entrega</label>
@@ -248,12 +252,12 @@
       </div>
     </footer>
 
-    <script src="image-manifest.js?v=0d205b1f"></script>
-    <script src="products.js?v=b3d337a9"></script>
-    <script src="cart.js?v=3f837c71"></script>
-    <script src="favoritos.js?v=26599490"></script>
+    <script src="image-manifest.js?v=ba82aecb"></script>
+    <script src="products.js?v=8ad3360e"></script>
+    <script src="cart.js?v=d52967af"></script>
+    <script src="favoritos.js?v=11bf14b5"></script>
     <script src="cookies.js?v=7a04893e"></script>
-    <script src="encargos.js?v=528524bb"></script>
+    <script src="encargos.js?v=aa512454"></script>
     <script src="analytics.js?v=0d3e0c33"></script>
   </body>
 </html>

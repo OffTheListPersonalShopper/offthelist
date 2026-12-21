@@ -141,6 +141,18 @@ function optimizedImg(path) {
   return IMAGE_WEBP[key] || value;
 }
 
+// Foto pequeña (480 px) para tarjetas: el celular descarga menos.
+function smallImg(src) {
+  return (typeof IMAGE_SMALL !== "undefined" && IMAGE_SMALL[src]) || src;
+}
+// srcset para tarjetas: el navegador elige la foto pequeña o la grande
+// según el ancho en pantalla.
+const CARD_SIZES = "(max-width: 560px) 48vw, (max-width: 1000px) 31vw, 280px";
+function cardSrcset(src, sizes = CARD_SIZES) {
+  const small = typeof IMAGE_SMALL !== "undefined" && IMAGE_SMALL[src];
+  return small ? ` srcset="${escapeHtml(small)} 480w, ${escapeHtml(src)} 1000w" sizes="${sizes}"` : "";
+}
+
 function escapeHtml(value) {
   return String(value || "")
     .replace(/&/g, "&amp;")
@@ -655,7 +667,7 @@ function renderHomeHighlights() {
 function compactProductCard(product, category) {
   const name = escapeHtml(product.name);
   const image = product.img
-    ? `<img src="${escapeHtml(product.img)}" alt="" loading="lazy" decoding="async">`
+    ? `<img src="${escapeHtml(product.img)}"${cardSrcset(product.img, "(max-width: 560px) 62vw, 240px")} alt="" loading="lazy" decoding="async">`
     : `<span class="initial">${name.charAt(0)}</span>`;
   const oldPrice = product.originalPrice
     ? `<span class="price-original">${formatCOP(product.originalPrice)}</span>`
@@ -849,7 +861,7 @@ function renderProducts() {
       const desc = escapeHtml(product.desc);
 
       const image = product.img
-        ? `<img src="${escapeHtml(product.img)}" alt="${name}" loading="lazy" decoding="async">`
+        ? `<img src="${escapeHtml(product.img)}"${cardSrcset(product.img)} alt="${name}" loading="lazy" decoding="async">`
         : `<span class="initial">${name.charAt(0)}</span>`;
 
       const sizePlaceholder = product.hasSizePricing
@@ -1538,7 +1550,7 @@ function renderModalSuggestions(product) {
         .map((p) => {
           const name = escapeHtml(p.name);
           const image = p.img
-            ? `<img src="${escapeHtml(p.img)}" alt="" loading="lazy" decoding="async">`
+            ? `<img src="${escapeHtml(smallImg(p.img))}" alt="" loading="lazy" decoding="async">`
             : `<span class="initial">${name.charAt(0)}</span>`;
           return `
             <button type="button" class="sg-related-card" onclick="openProductModal('${escapeHtml(p.id)}')">

@@ -105,17 +105,19 @@ function renderWishlist() {
         Toca el ♥ en los productos que te gusten y envíanos tu lista completa por WhatsApp.</p>
       </div>`;
     send.hidden = true;
+    document.getElementById("wishGift")?.setAttribute("hidden", "");
     return;
   }
 
   send.hidden = false;
+  document.getElementById("wishGift")?.removeAttribute("hidden");
   send.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(wishMessage(items))}`;
   body.innerHTML = items
     .map((product) => {
       const id = escapeHtml(product.id);
       const name = escapeHtml(product.name);
       const image = product.img
-        ? `<img src="${escapeHtml(product.img)}" alt="" loading="lazy">`
+        ? `<img src="${escapeHtml(smallImg(product.img))}" alt="" loading="lazy">`
         : `<span>${name.charAt(0)}</span>`;
       return `
         <div class="cart-line wish-line">
@@ -182,10 +184,14 @@ function injectWishlist() {
       <a id="wishSend" class="btn btn-wa btn-block" target="_blank" rel="noopener" hidden>
         Enviar mi lista por WhatsApp
       </a>
+      <button type="button" id="wishGift" class="btn btn-outline btn-block" hidden>
+        🎁 Compartir mi lista para que me regalen
+      </button>
       <p class="cart-note">Tu lista se guarda en este celular o computador.</p>
     </div>`;
   document.body.append(overlay, drawer);
 
+  drawer.querySelector("#wishGift").addEventListener("click", shareGiftList);
   drawer.querySelector("#wishSend").addEventListener("click", () =>
     window.trackEvent?.("whatsapp/lista-deseos", "Lista de deseos enviada por WhatsApp"),
   );
@@ -231,7 +237,93 @@ document.addEventListener("DOMContentLoaded", async () => {
   await window.PRODUCTS_READY;
   injectWishlist();
   updateWishUi();
+  openGiftListFromUrl();
 });
+
+// ---------- Lista para regalar ----------
+// La clienta comparte un enlace con los productos de su lista
+// (?lista=id1,id2). Quien lo abre ve la lista y puede pedir el regalo.
+const SITE_HOME = "https://offthelistpersonalshopper.github.io/offthelist/";
+
+async function shareGiftList() {
+  const ids = wishProducts().map((product) => product.id).slice(0, 30);
+  if (!ids.length) return;
+  const url = `${SITE_HOME}?lista=${ids.map(encodeURIComponent).join(",")}`;
+  const text = "🎁 Esta es mi lista de deseos en Off the List. Si me quieres dar un regalo, aquí está:";
+  window.trackEvent?.("lista/compartir-regalo", "Compartió su lista para regalo");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "Mi lista de deseos", text, url });
+      return;
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+    }
+  }
+  window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${url}`)}`, "_blank", "noopener");
+}
+
+function openGiftListFromUrl() {
+  const raw = new URLSearchParams(location.search).get("lista");
+  if (!raw || typeof PRODUCT_INDEX === "undefined") return;
+  const items = [...new Set(raw.split(","))]
+    .slice(0, 30)
+    .map((id) => PRODUCT_INDEX[id.trim()])
+    .filter(Boolean);
+  if (!items.length) return;
+
+  let dialog = document.getElementById("giftDialog");
+  if (!dialog) {
+    dialog = document.createElement("dialog");
+    dialog.id = "giftDialog";
+    dialog.className = "size-guide gift-dialog";
+    dialog.setAttribute("aria-labelledby", "giftTitle");
+    document.body.appendChild(dialog);
+  }
+  const lines = items
+    .map((product) => {
+      const id = escapeHtml(product.id);
+      const name = escapeHtml(product.name);
+      const image = product.img ? `<img src="${escapeHtml(smallImg(product.img))}" alt="" loading="lazy">` : `<span>${name.charAt(0)}</span>`;
+      const price = product.stock
+        ? `${product.priceFrom ? "Desde " : ""}${formatCOP(product.price)}`
+        : "Agotado · se puede pedir por encargo";
+      return `
+        <li class="cart-line wish-line">
+          <button type="button" class="line-media" data-gift-open="${id}" aria-label="Ver ${name}">${image}</button>
+          <div class="line-info">
+            <h5>${name}</h5>
+            <p class="wish-line-price">${price}</p>
+            <a class="wish-line-add" target="_blank" rel="noopener"
+              href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                `Hola Off the List ✨ Quiero regalar este producto de una lista de deseos:\n${product.name}\n${productPageUrl(product.id)}`,
+              )}">Regalar este</a>
+          </div>
+        </li>`;
+    })
+    .join("");
+  dialog.innerHTML = `
+    <div class="size-guide-head">
+      <h2 id="giftTitle">🎁 Lista de deseos</h2>
+      <button type="button" class="cart-close" aria-label="Cerrar la lista" data-gift-close>×</button>
+    </div>
+    <p class="gift-intro">Alguien compartió contigo lo que le gustaría recibir. Elige un regalo y te ayudamos por WhatsApp.</p>
+    <ul class="gift-list">${lines}</ul>`;
+  dialog.querySelector("[data-gift-close]").addEventListener("click", () => dialog.close());
+  dialog.querySelectorAll("[data-gift-open]").forEach((button) =>
+    button.addEventListener("click", () => {
+      dialog.close();
+      openProductModal(button.dataset.giftOpen);
+    }),
+  );
+  dialog.addEventListener("click", (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.querySelectorAll(".wish-line-add").forEach((link) =>
+    link.addEventListener("click", () => window.trackEvent?.("whatsapp/regalo", "Pidió un regalo de una lista")),
+  );
+  dialog.showModal();
+  window.trackEvent?.("lista/abrir-regalo", "Abrió una lista de regalo");
+}
 
 // Corazones nuevos (catálogo redibujado, ficha abierta) quedan al día.
 new MutationObserver(() => {

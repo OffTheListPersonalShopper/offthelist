@@ -300,9 +300,8 @@ def escribir_pagina(p, encabezado, pie, estilos, anuncio, scripts) -> None:
     <link rel="apple-touch-icon" href="multimedia/marca/favicon-180.png" />
     <meta name="theme-color" content="#fbf6ef" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" />
+    <link rel="preload" href="fuentes/cormorant-garamond-normal-latin-3.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fuentes/jost-normal-latin-5.woff2" as="font" type="font/woff2" crossorigin />
     {estilos}
     <script type="application/ld+json">{ld(datos)}</script>
     <script type="application/ld+json">{ld(migas)}</script>

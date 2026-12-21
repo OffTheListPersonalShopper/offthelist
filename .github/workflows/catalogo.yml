@@ -12,7 +12,7 @@ on:
   workflow_dispatch: # botón "Run workflow" para actualizarlo a mano
   push:
     branches: [main]
-    paths: [products.js, belleza.html, herramientas/paginas-producto.py]
+    paths: [products.js, belleza.html, herramientas/paginas-producto.py, herramientas/imagenes-compartir.py]
 
 permissions:
   contents: write
@@ -47,10 +47,11 @@ jobs:
         run: |
           pip install --quiet pillow
           python3 herramientas/paginas-producto.py
+          python3 herramientas/imagenes-compartir.py
 
       - name: Guardar si cambió
         run: |
-          git add -A catalog.json p feed.xml sitemap.xml fechas.json
+          git add -A catalog.json p feed.xml sitemap.xml fechas.json multimedia/compartir
           if git diff --cached --quiet; then
             echo "Sin cambios en el catálogo."
             exit 0
