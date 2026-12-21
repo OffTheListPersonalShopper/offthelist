@@ -855,13 +855,13 @@ function renderProducts() {
 
   grid.innerHTML = products
     .slice(0, visibleLimit)
-    .map((product) => {
+    .map((product, index) => {
       const id = escapeHtml(product.id);
       const name = escapeHtml(product.name);
       const desc = escapeHtml(product.desc);
 
       const image = product.img
-        ? `<img src="${escapeHtml(product.img)}"${cardSrcset(product.img)} alt="${name}" loading="lazy" decoding="async">`
+        ? `<img src="${escapeHtml(product.img)}"${cardSrcset(product.img)} alt="${name}" ${index < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
         : `<span class="initial">${name.charAt(0)}</span>`;
 
       const sizePlaceholder = product.hasSizePricing
