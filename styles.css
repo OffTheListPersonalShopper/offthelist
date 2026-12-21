@@ -2780,6 +2780,7 @@ h3 {
   main > .hero { order: 1; }
   main > .categories { order: 2; }
   main > .highlights { order: 3; }
+  main > .recently-viewed { order: 3; }
   main > .trust-section:not(.how-to) { order: 4; }
   main > .how-to { order: 5; }
   main > .testimonials { order: 6; }
@@ -3632,4 +3633,195 @@ a.btn.btn-block[hidden] {
 .social-handle {
   color: var(--ink-soft);
   font-size: 0.88rem;
+}
+
+/* ============================================================
+   MENOS SCROLL EN CELULAR
+   Bloques de tarjetas pasan a filas que se deslizan de lado.
+   ============================================================ */
+@media (max-width: 900px) {
+  .trust-grid,
+  .promo-grid,
+  .info-grid {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: 78%;
+    gap: 12px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding: 2px 2px 10px;
+    scrollbar-width: thin;
+  }
+  .trust-grid > *,
+  .promo-grid > *,
+  .info-grid > * {
+    scroll-snap-align: start;
+  }
+  .trust-section,
+  .how-to {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+  .promotions,
+  .faq,
+  .social,
+  .testimonials {
+    padding-top: 40px;
+    padding-bottom: 40px;
+  }
+  .info-strip {
+    padding: 28px 0;
+  }
+  .social-links {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .social-link {
+    padding: 12px 8px;
+    text-align: center;
+  }
+  .social-handle {
+    display: none;
+  }
+  .social .section-head p:not(.eyebrow) {
+    display: none;
+  }
+}
+@media (max-width: 560px) {
+  /* Categorías: solo ícono y nombre (la descripción alarga mucho) */
+  .cat-card p,
+  .cat-card > span {
+    display: none;
+  }
+  .cat-card {
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+  }
+  .cat-icon {
+    flex: none;
+    margin-bottom: 0;
+  }
+  .cat-card h3 {
+    margin: 0;
+    font-size: 1.02rem;
+  }
+  .social-name {
+    font-size: 0.85rem;
+  }
+}
+.trust-grid:focus-visible,
+.promo-grid:focus-visible,
+.info-grid:focus-visible {
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 4px;
+}
+
+/* ---------- "Ver más" en las categorías ---------- */
+.load-more {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: center;
+  padding-top: 8px;
+}
+.load-more-count {
+  margin-left: 4px;
+  opacity: 0.75;
+  font-weight: 400;
+}
+
+/* ---------- Vistos recientemente ---------- */
+.recently-viewed {
+  padding: 8px 0 40px;
+}
+.recent-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.recent-head h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+.recent-clear {
+  min-height: 32px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.recently-viewed .highlight-track {
+  min-height: 0;
+}
+
+/* ---------- Avísame cuando vuelva ---------- */
+.notify-link {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  min-height: 40px;
+  border: 1px dashed var(--gold);
+  border-radius: 999px;
+  background: none;
+  color: var(--mauve-dark);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ---------- Instalar como app ---------- */
+.install-banner {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 10px 12px;
+  border: 1px solid var(--blush);
+  border-radius: 16px;
+  background: var(--white);
+  box-shadow: 0 10px 30px rgba(58, 42, 27, 0.18);
+}
+.install-banner img {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+.install-banner p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.35;
+}
+.install-banner .btn {
+  padding: 8px 14px;
+  min-height: 40px;
+}
+.install-close {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+@media (min-width: 901px) {
+  .install-banner {
+    bottom: 20px;
+  }
 }

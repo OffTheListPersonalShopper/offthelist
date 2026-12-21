@@ -56,8 +56,25 @@ let currentBrand = "";
 let currentPrice = "";
 let currentGender = "";
 
+// Cuántos productos se muestran antes del botón "Ver más" (menos scroll).
+const PAGE_SIZE = 12;
+let visibleLimit = PAGE_SIZE;
+let lastListKey = "";
+
+// Usados al pintar tarjetas (se declaran arriba porque el catálogo
+// guardado puede pintarse antes de que termine de cargar este archivo).
+const RECENT_KEY = "otl_recent";
+let FIRST_SEEN = {};
+const NEW_DAYS = 7;
+const SIZE_GUIDE_LINK =
+  '<button type="button" class="size-guide-link" onclick="openSizeGuide()">¿Cuál es mi talla?</button>';
+
+
 // Testimonios de clientas (filas del Sheet con categoría "testimonio").
 let SHEET_TESTIMONIALS = [];
+
+// Agenda abierta con fecha de cierre (fila del Sheet con categoría "agenda").
+let SHEET_AGENDA = null;
 
 // Rangos del filtro de precio (en pesos).
 const PRICE_RANGES = [
@@ -319,7 +336,12 @@ function buildCatalog(products) {
         String(row.name || "").trim(),
     )
     .map((row) => String(row.name).trim());
-  window.setAnnouncements?.(SHEET_ANNOUNCEMENTS);
+  SHEET_AGENDA = products.find(
+    (row) =>
+      String(row.category || "").trim().toLowerCase() === "agenda" &&
+      String(row.active).toLowerCase() !== "no",
+  ) || null;
+  updateAnnouncements();
   SHEET_TESTIMONIALS = products.filter(
     (row) =>
       String(row.category || "").trim().toLowerCase() === "testimonio" &&
@@ -642,7 +664,7 @@ function compactProductCard(product, category) {
       <div class="product-media">${image}${renderBadge(product)}${soldOut}</div>
       <div class="highlight-body">
         <h3>${name}</h3>
-        <p class="price-wrap">${oldPrice}<span class="price">${formatCOP(product.price)}</span></p>
+        <p class="price-wrap">${oldPrice}<span class="price">${product.priceFrom ? "Desde " : ""}${formatCOP(product.price)}</span></p>
       </div>
     </a>
   `;
@@ -716,6 +738,7 @@ document.addEventListener("DOMContentLoaded", setupSiteSearch);
 
 function renderProducts() {
   renderHomeHighlights();
+  renderRecentlyViewed();
   renderSiteSearch();
   const grid = document.getElementById("productGrid");
 
@@ -789,7 +812,20 @@ function renderProducts() {
   renderProductCount(products.length);
   updateStructuredData();
 
+  // Si cambió la búsqueda, el orden o un filtro, se vuelve a la primera página.
+  const listKey = JSON.stringify([currentSearch, currentSort, currentBrand, currentPrice, currentGender]);
+  if (listKey !== lastListKey) {
+    lastListKey = listKey;
+    visibleLimit = PAGE_SIZE;
+  }
+  // Un producto abierto por enlace (?producto=) debe quedar visible.
+  const linkedId = new URLSearchParams(location.search).get("producto");
+  const linkedIndex = linkedId ? products.findIndex((p) => p.id === linkedId) : -1;
+  if (linkedIndex >= visibleLimit) visibleLimit = linkedIndex + 1;
+  const remaining = products.length - visibleLimit;
+
   grid.innerHTML = products
+    .slice(0, visibleLimit)
     .map((product) => {
       const id = escapeHtml(product.id);
       const name = escapeHtml(product.name);
@@ -890,7 +926,18 @@ function renderProducts() {
         </article>
       `;
     })
-    .join("");
+    .join("") +
+    (remaining > 0
+      ? `<div class="load-more"><button type="button" class="btn btn-outline" onclick="showMoreProducts()">${remaining === 1 ? "Ver 1 producto más" : `Ver ${Math.min(remaining, PAGE_SIZE)} productos más`}${remaining > PAGE_SIZE ? ` <span class="load-more-count">(quedan ${remaining})</span>` : ""}</button></div>`
+      : "");
+}
+
+function showMoreProducts() {
+  const firstNew = visibleLimit;
+  visibleLimit += PAGE_SIZE;
+  renderProducts();
+  // Llevamos el foco al primer producto nuevo para quien usa teclado.
+  document.querySelectorAll("#productGrid .product-card")[firstNew]?.querySelector(".product-name-btn")?.focus({ preventScroll: true });
 }
 
 function clearCatalogFilters() {
@@ -902,7 +949,9 @@ function clearCatalogFilters() {
 
 // Etiqueta corta sobre la foto (Nuevo, Últimas unidades, -20%…).
 function renderBadge(product) {
-  if (!product.badge || !product.stock) return "";
+  const badge = product.badge || (isNewProduct(product.id) ? "Nuevo" : "");
+  if (!badge || !product.stock) return "";
+  product = { ...product, badge };
   const sale = /^-\d+%$/.test(product.badge) || /oferta/i.test(product.badge);
   return `<span class="product-badge${sale ? " is-sale" : ""}">${escapeHtml(product.badge)}</span>`;
 }
@@ -1360,9 +1409,17 @@ function openProductModal(id) {
     : () => requestSoldOutProduct(product.id);
 
   shareBtn.onclick = () => shareProduct(product.id);
+  document.getElementById("sgModalNotify")?.remove();
+  if (!product.stock) {
+    addBtn.closest(".product-foot").insertAdjacentHTML(
+      "afterend",
+      `<button type="button" id="sgModalNotify" class="notify-link" onclick="notifyWhenBack('${escapeHtml(product.id)}')">🔔 Avísame cuando vuelva a estar disponible</button>`,
+    );
+  }
   window.trackEvent?.(`producto/${product.id}`, `Producto visto: ${product.name}`);
 
   renderModalSuggestions(product);
+  rememberViewed(product.id);
   modal.querySelector(".sg-modal").scrollTop = 0;
 
   modal.classList.add("sg-modal-open");
@@ -1441,9 +1498,11 @@ function renderModalSuggestions(product) {
   const category = PRODUCTS[pageCategory]?.some((p) => p.id === product.id)
     ? pageCategory
     : product.category;
-  const related = (PRODUCTS[category] || [])
-    .filter((p) => p.id !== product.id && p.stock)
-    .slice(0, 4);
+  const pool = (PRODUCTS[category] || []).filter((p) => p.id !== product.id && p.stock);
+  const related = [
+    ...pool.filter((p) => product.brand && p.brand === product.brand),
+    ...pool.filter((p) => !product.brand || p.brand !== product.brand),
+  ].slice(0, 4);
 
   if (!related.length) {
     wrap.hidden = true;
@@ -1465,7 +1524,7 @@ function renderModalSuggestions(product) {
             <button type="button" class="sg-related-card" onclick="openProductModal('${escapeHtml(p.id)}')">
               <span class="product-media">${image}</span>
               <span class="sg-related-name">${name}</span>
-              <span class="sg-related-price">${p.hasSizePricing ? "Desde " : ""}${formatCOP(p.price)}</span>
+              <span class="sg-related-price">${p.priceFrom ? "Desde " : ""}${formatCOP(p.price)}</span>
             </button>
           `;
         })
@@ -1590,8 +1649,6 @@ setInterval(async () => {
 }, 45000);
 
 // ---------- Guía de tallas (calzado en tallas US) ----------
-const SIZE_GUIDE_LINK =
-  '<button type="button" class="size-guide-link" onclick="openSizeGuide()">¿Cuál es mi talla?</button>';
 
 const SIZE_GUIDE_ROWS = {
   // [US, largo del pie en cm, talla colombiana aproximada]
@@ -1665,4 +1722,178 @@ function renderTestimonials() {
       </figure>`;
   }).join("");
   section.hidden = false;
+}
+
+
+// ---------- "Avísame cuando vuelva" (productos agotados) ----------
+function notifyWhenBack(id) {
+  const product = PRODUCT_INDEX[id];
+  if (!product) return;
+  const message =
+    `Hola Off the List ✨ Quiero que me avisen cuando vuelva a estar disponible "${product.name}".\n${productPageUrl(product.id)}`;
+  window.trackEvent?.(`whatsapp/avisame/${product.id}`, `Avísame: ${product.name}`);
+  window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank", "noopener");
+}
+
+// ---------- Vistos recientemente ----------
+function getRecentIds() {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT_KEY)) || [];
+  } catch (error) {
+    return [];
+  }
+}
+function rememberViewed(id) {
+  try {
+    const list = [id, ...getRecentIds().filter((x) => x !== id)].slice(0, 12);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch (error) {
+    // Almacenamiento bloqueado: no pasa nada.
+  }
+  renderRecentlyViewed();
+}
+function renderRecentlyViewed() {
+  if (!hasLoadedOnce) return;
+  let section = document.getElementById("recentlyViewed");
+  const items = getRecentIds()
+    .map((id) => PRODUCT_INDEX[id])
+    .filter(Boolean)
+    .slice(0, 10);
+  if (items.length < 2) {
+    if (section) section.hidden = true;
+    return;
+  }
+  if (!section) {
+    const anchor =
+      document.querySelector("main > .highlights") || document.querySelector("main > .product-section");
+    if (!anchor) return;
+    section = document.createElement("section");
+    section.id = "recentlyViewed";
+    section.className = "recently-viewed";
+    section.setAttribute("aria-labelledby", "recentTitle");
+    section.innerHTML = `
+      <div class="container">
+        <div class="recent-head">
+          <h2 id="recentTitle">Vistos recientemente</h2>
+          <button type="button" class="recent-clear" onclick="clearRecentlyViewed()">Borrar</button>
+        </div>
+        <div class="highlight-track" id="recentTrack"></div>
+      </div>`;
+    anchor.after(section);
+  }
+  section.hidden = false;
+  section.querySelector("#recentTrack").innerHTML = items
+    .map((product) => compactProductCard(product, product.category))
+    .join("");
+}
+function clearRecentlyViewed() {
+  try {
+    localStorage.removeItem(RECENT_KEY);
+  } catch (error) {}
+  document.getElementById("recentlyViewed")?.setAttribute("hidden", "");
+}
+
+// ---------- Etiqueta "Nuevo" (primeros 7 días en el catálogo) ----------
+// fechas.json lo mantiene la copia automática del catálogo (GitHub):
+// guarda el día en que apareció cada producto por primera vez.
+function isNewProduct(id) {
+  const date = FIRST_SEEN[id];
+  if (!date) return false;
+  const age = (Date.now() - new Date(date + "T00:00:00").getTime()) / 86400000;
+  return age >= 0 && age < NEW_DAYS;
+}
+fetch("fechas.json", { cache: "no-cache" })
+  .then((response) => (response.ok ? response.json() : {}))
+  .then((data) => {
+    FIRST_SEEN = data || {};
+    if (hasLoadedOnce && Object.keys(FIRST_SEEN).some(isNewProduct)) renderProducts();
+  })
+  .catch(() => {});
+
+// ---------- Cuenta regresiva de la agenda ----------
+// En el Sheet: fila con category "agenda", name = mensaje (por ejemplo
+// "Agenda abierta"), desc = fecha y hora de cierre (2027-01-10 o
+// 2027-01-10 18:00). Se muestra primero en la franja de anuncios.
+function parseAgendaDate(value) {
+  if (value instanceof Date) return value;
+  const text = String(value || "").trim();
+  let match = text.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?:[ T](\d{1,2}):(\d{2}))?/);
+  if (match) return new Date(+match[1], match[2] - 1, +match[3], match[4] ? +match[4] : 23, match[5] ? +match[5] : 59);
+  match = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(\d{1,2}):(\d{2}))?/);
+  if (match) return new Date(+match[3], match[2] - 1, +match[1], match[4] ? +match[4] : 23, match[5] ? +match[5] : 59);
+  const parsed = new Date(text);
+  return isNaN(parsed) ? null : parsed;
+}
+function agendaMessage() {
+  if (!SHEET_AGENDA) return "";
+  const end = parseAgendaDate(SHEET_AGENDA.desc || SHEET_AGENDA.cierre);
+  if (!end) return "";
+  const ms = end.getTime() - Date.now();
+  if (ms <= 0) return "";
+  const days = Math.floor(ms / 86400000);
+  const hours = Math.floor((ms % 86400000) / 3600000);
+  const minutes = Math.floor((ms % 3600000) / 60000);
+  const left = days > 0 ? `${days} ${days === 1 ? "día" : "días"} y ${hours} h` : hours > 0 ? `${hours} h y ${minutes} min` : `${minutes} min`;
+  return `⏳ ${String(SHEET_AGENDA.name || "Agenda abierta").trim()} · cierra en ${left}`;
+}
+function updateAnnouncements() {
+  const countdown = agendaMessage();
+  const list = countdown ? [countdown, ...SHEET_ANNOUNCEMENTS] : SHEET_ANNOUNCEMENTS;
+  window.setAnnouncements?.(list.length ? list : countdown ? [countdown] : []);
+}
+setInterval(() => {
+  if (SHEET_AGENDA) updateAnnouncements();
+}, 60000);
+
+// ---------- Instalar como app ----------
+let installPromptEvent = null;
+const INSTALL_KEY = "otl_install_dismissed";
+function installDismissed() {
+  try {
+    return Date.now() - Number(localStorage.getItem(INSTALL_KEY) || 0) < 30 * 86400000;
+  } catch (error) {
+    return true;
+  }
+}
+function showInstallBanner(text, withButton) {
+  if (installDismissed() || document.getElementById("installBanner")) return;
+  if (window.matchMedia("(display-mode: standalone)").matches) return;
+  const banner = document.createElement("div");
+  banner.id = "installBanner";
+  banner.className = "install-banner";
+  banner.setAttribute("role", "region");
+  banner.setAttribute("aria-label", "Instalar la app");
+  banner.innerHTML = `
+    <img src="multimedia/marca/logo-icono.webp" alt="" width="40" height="40">
+    <p>${text}</p>
+    ${withButton ? '<button type="button" class="btn btn-primary install-yes">Instalar</button>' : ""}
+    <button type="button" class="install-close" aria-label="Cerrar">×</button>`;
+  banner.querySelector(".install-close").addEventListener("click", () => {
+    try {
+      localStorage.setItem(INSTALL_KEY, String(Date.now()));
+    } catch (error) {}
+    banner.remove();
+  });
+  banner.querySelector(".install-yes")?.addEventListener("click", async () => {
+    banner.remove();
+    if (!installPromptEvent) return;
+    installPromptEvent.prompt();
+    const choice = await installPromptEvent.userChoice;
+    window.trackEvent?.(`app/instalar/${choice.outcome}`);
+    installPromptEvent = null;
+  });
+  document.body.appendChild(banner);
+}
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPromptEvent = event;
+  // Se ofrece después de un rato navegando, no apenas abre la página.
+  setTimeout(() => showInstallBanner("Ten Off the List en tu celular como una app", true), 20000);
+});
+// iPhone no tiene botón de instalar: se explica cómo hacerlo.
+if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) {
+  setTimeout(
+    () => showInstallBanner("Agrega Off the List a tu inicio: toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>", false),
+    25000,
+  );
 }

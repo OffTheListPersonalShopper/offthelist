@@ -200,6 +200,7 @@ def main() -> None:
 
     escribir_feed(productos)
     escribir_sitemap(productos)
+    escribir_fechas(productos)
     print(f"{len(productos)} páginas de producto, feed.xml y sitemap.xml listos.")
 
 
@@ -392,6 +393,22 @@ def escribir_feed(productos) -> None:
 </rss>
 """
     (RAIZ / "feed.xml").write_text(feed, encoding="utf-8", newline="\n")
+
+
+def escribir_fechas(productos) -> None:
+    """fechas.json: día en que cada producto apareció por primera vez.
+    La página lo usa para poner la etiqueta "Nuevo" durante 7 días."""
+    import datetime
+
+    ruta = RAIZ / "fechas.json"
+    try:
+        fechas = json.loads(ruta.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        fechas = {}
+    hoy = datetime.date.today().isoformat()
+    for p in productos:
+        fechas.setdefault(p["id"], hoy)
+    ruta.write_text(json.dumps(dict(sorted(fechas.items())), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def escribir_sitemap(productos) -> None:
