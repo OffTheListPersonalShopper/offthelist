@@ -4075,6 +4075,7 @@ a.btn.btn-block[hidden] {
 /* Velocidad: las últimas secciones de la portada se dibujan cuando la
    clienta se acerca a ellas. Solo secciones sin enlaces #ancla, para
    que "Cómo pedir" y "Preguntas" sigan llegando al lugar exacto. */
+main > .faq,
 main > .social,
 main > .promotions,
 main > .info-strip,
