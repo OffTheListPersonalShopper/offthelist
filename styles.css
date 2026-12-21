@@ -4071,3 +4071,16 @@ a.btn.btn-block[hidden] {
     letter-spacing: 0.02em;
   }
 }
+
+/* Velocidad: las secciones de abajo de la portada se dibujan cuando la
+   clienta se acerca a ellas, no todas al cargar. */
+main > .how-to,
+main > .testimonials,
+main > .faq,
+main > .social,
+main > .promotions,
+main > .info-strip,
+.site-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
