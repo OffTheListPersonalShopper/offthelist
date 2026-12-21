@@ -3825,3 +3825,249 @@ a.btn.btn-block[hidden] {
     bottom: 20px;
   }
 }
+
+/* ============================================================
+   ENCARGOS (encargos.html) y tiempo de entrega
+   ============================================================ */
+.delivery-note {
+  margin: 6px 0 0;
+  color: var(--ink-soft);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.page-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.page-tabs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--blush);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+.page-tabs a:hover {
+  border-color: var(--gold);
+}
+.tool-section {
+  padding: 48px 0;
+  scroll-margin-top: 80px;
+}
+.tool-section-alt {
+  background: var(--blush-soft, #f6ecdf);
+}
+.tool-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 40px;
+  align-items: start;
+}
+.tool-intro h2 {
+  margin-top: 0;
+  font-size: clamp(1.8rem, 3.4vw, 2.5rem);
+}
+.tool-intro p {
+  color: var(--ink-soft);
+  line-height: 1.6;
+}
+.tool-points {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tool-points li {
+  position: relative;
+  padding: 6px 0 6px 26px;
+}
+.tool-points li::before {
+  content: "✓";
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-weight: 600;
+}
+.tool-card {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--blush);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+.tool-card .field {
+  display: grid;
+  gap: 6px;
+}
+.tool-card label {
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.tool-card .optional {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+.tool-card input {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--blush);
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+}
+.tool-card input:focus-visible {
+  outline: 2px solid var(--mauve-dark);
+  outline-offset: 1px;
+}
+.tool-card input[aria-invalid="true"] {
+  border-color: #b3261e;
+}
+.field-row {
+  display: grid;
+  grid-template-columns: 1fr 110px;
+  gap: 12px;
+}
+.field-error {
+  margin: 0;
+  color: #b3261e;
+  font-size: 0.85rem;
+}
+.tool-submit {
+  width: 100%;
+}
+.tool-note,
+.track-msg {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+}
+.track-result:empty {
+  display: none;
+}
+.track-result {
+  display: grid;
+  gap: 10px;
+  padding-top: 6px;
+}
+.track-status {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.track-steps {
+  display: grid;
+  gap: 0;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.track-steps li {
+  position: relative;
+  padding: 8px 0 8px 30px;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.track-steps li::before {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--blush);
+  border-radius: 50%;
+  background: var(--white);
+}
+.track-steps li::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  top: 28px;
+  bottom: -12px;
+  width: 2px;
+  background: var(--blush);
+}
+.track-steps li:last-child::after {
+  display: none;
+}
+.track-steps li.is-done,
+.track-steps li.is-current {
+  color: var(--ink);
+}
+.track-steps li.is-done::before {
+  border-color: var(--gold);
+  background: var(--gold);
+}
+.track-steps li.is-done::after {
+  background: var(--gold);
+}
+.track-steps li.is-current::before {
+  border-color: var(--mauve-dark);
+  background: var(--mauve-dark);
+  box-shadow: 0 0 0 4px rgba(192, 147, 86, 0.25);
+}
+.track-steps li.is-current {
+  font-weight: 600;
+}
+.ref-result p {
+  margin: 0 0 10px;
+}
+.ref-result strong {
+  font-size: 1.2rem;
+  letter-spacing: 0.04em;
+}
+.ref-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+@media (max-width: 900px) {
+  .tool-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .tool-section {
+    padding: 32px 0;
+  }
+}
+@media (max-width: 560px) {
+  .tool-card {
+    padding: 18px;
+  }
+  .ref-actions .btn {
+    flex: 1 1 100%;
+  }
+}
+
+/* Menú de escritorio con "Encargos": más junto en pantallas medianas.
+   Entre 901 y 1080 px se oculta "Inicio" (el logo ya lleva al inicio). */
+@media (min-width: 901px) {
+  .main-nav {
+    gap: 12px;
+  }
+  .main-nav a {
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .main-nav {
+    gap: 7px;
+  }
+  .main-nav a[href="index.html"] {
+    display: none;
+  }
+  .main-nav a {
+    letter-spacing: 0.02em;
+  }
+}

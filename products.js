@@ -260,6 +260,8 @@ function addProduct(product) {
     // (el precio puede cambiar según la talla o el modelo).
     priceFrom: hasSizePricing || yes(product.desde) || categories.includes("calzado"),
     usSizes: sizes.some((size) => /^US\s?\d/i.test(size)),
+    // Columna opcional "entrega" para cambiar el tiempo de llegada.
+    delivery: String(product.entrega || "").trim(),
     brand: guessBrand(product),
     badge: tag || (discount >= 5 ? `-${discount}%` : ""),
     gallery: mainImg ? [mainImg, ...extraImgs] : extraImgs,
@@ -718,11 +720,12 @@ function renderSiteSearch() {
     .map(({ product, category }) => compactProductCard(product, category))
     .join("");
 
-  const encoded = encodeURIComponent(`Hola Off the List ✨ Estoy buscando: ${input.value.trim()}`);
+  const term = input.value.trim();
+  if (!matches.length) trackSearchMiss(term);
   status.innerHTML = matches.length
     ? `${matches.length === 1 ? "1 producto encontrado" : `${matches.length} productos encontrados`}${matches.length > 12 ? " (mostrando 12)" : ""}`
     : `No lo tenemos en el catálogo, pero lo podemos conseguir.
-       <a href="https://wa.me/${WHATSAPP_NUMBER}?text=${encoded}" target="_blank" rel="noopener">Pídelo por WhatsApp →</a>`;
+       <a href="encargos.html?q=${encodeURIComponent(term)}">Pídelo por encargo →</a>`;
 }
 
 function setupSiteSearch() {
@@ -792,6 +795,20 @@ function renderProducts() {
         <h3>Sin resultados con esos filtros</h3>
         <p>Prueba con otra marca u otro rango de precio.</p>
         <button type="button" class="btn btn-outline" onclick="clearCatalogFilters()">Quitar filtros</button>
+      </div>
+    `;
+    renderProductCount(0);
+    return;
+  }
+
+  if (!products.length && currentSearch.trim()) {
+    const term = currentSearch.trim();
+    trackSearchMiss(term);
+    grid.innerHTML = `
+      <div class="empty-message">
+        <h3>No encontramos "${escapeHtml(term)}"</h3>
+        <p>No está en esta sección, pero lo podemos conseguir en Estados Unidos.</p>
+        <a class="btn btn-primary" href="encargos.html?q=${encodeURIComponent(term)}">Pídelo por encargo</a>
       </div>
     `;
     renderProductCount(0);
@@ -1294,6 +1311,7 @@ function ensureProductModal() {
         <p id="sgModalDesc" class="desc"></p>
         <div id="sgModalVariantWrap"></div>
         <div id="sgModalSizeWrap"></div>
+        <p id="sgModalDelivery" class="delivery-note"></p>
         <div class="product-foot">
           <span class="price-wrap">
             <span id="sgModalPriceOriginal" class="price-original" hidden></span>
@@ -1409,6 +1427,8 @@ function openProductModal(id) {
     : () => requestSoldOutProduct(product.id);
 
   shareBtn.onclick = () => shareProduct(product.id);
+  const deliveryEl = document.getElementById("sgModalDelivery");
+  if (deliveryEl) deliveryEl.textContent = deliveryText(product);
   document.getElementById("sgModalNotify")?.remove();
   if (!product.stock) {
     addBtn.closest(".product-foot").insertAdjacentHTML(
@@ -1896,4 +1916,54 @@ if (/iphone|ipad|ipod/i.test(navigator.userAgent) && !navigator.standalone) {
     () => showInstallBanner("Agrega Off the List a tu inicio: toca <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>", false),
     25000,
   );
+}
+
+
+// ---------- Tiempo de entrega ----------
+// Entrega inmediata: ya está en Colombia. Lo demás es por encargo y llega
+// en el tiempo de la pregunta frecuente. La columna "entrega" lo cambia.
+const DELIVERY_ENCARGO = "Por encargo · llega de 8 a 12 días hábiles después de la compra en Estados Unidos";
+function deliveryText(product) {
+  if (product.delivery) return `📦 ${product.delivery}`;
+  const inStock = (PRODUCTS["entrega-inmediata"] || []).some((p) => p.id === product.id);
+  return inStock ? "⚡ Entrega inmediata · ya está en Colombia" : `✈️ ${DELIVERY_ENCARGO}`;
+}
+
+// ---------- Búsquedas sin resultado ----------
+// Se registran en GoatCounter (busqueda-sin-resultado/<texto>) para saber
+// qué productos piden y no tenemos. Se espera a que termine de escribir.
+const missedSearches = new Set();
+function trackSearchMiss(term) {
+  clearTimeout(trackSearchMiss._timer);
+  const clean = normalizeSearch(term).replace(/[^a-z0-9ñ ]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
+  if (clean.length < 3) return;
+  trackSearchMiss._timer = setTimeout(() => {
+    if (missedSearches.has(clean)) return;
+    missedSearches.add(clean);
+    window.trackEvent?.(`busqueda-sin-resultado/${clean.replace(/ /g, "-")}`, `Búsqueda sin resultado: ${clean}`);
+  }, 1800);
+}
+
+// ---------- Referidas ----------
+// Un enlace con ?ref=CODIGO guarda quién invitó a la clienta; el código
+// viaja en el mensaje del pedido por WhatsApp.
+const REF_KEY = "otl_ref";
+const OWN_REF_KEY = "otl_my_ref";
+(function captureReferral() {
+  const code = String(new URLSearchParams(location.search).get("ref") || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9-]/g, "")
+    .slice(0, 20);
+  if (!code) return;
+  try {
+    if (localStorage.getItem(OWN_REF_KEY) === code) return;
+    localStorage.setItem(REF_KEY, code);
+  } catch (error) {}
+})();
+function referralCode() {
+  try {
+    return localStorage.getItem(REF_KEY) || "";
+  } catch (error) {
+    return "";
+  }
 }

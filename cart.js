@@ -397,7 +397,7 @@ function renderCart() {
   if (!validLines.length) {
     itemsElement.innerHTML = `
       <div class="cart-empty">
-        <img src="multimedia/marca/logo-circulo.webp" alt="Off the List" class="cart-empty-logo">
+        <img src="multimedia/marca/logo-circulo.webp" alt="Off the List" class="cart-empty-logo" width="600" height="600">
         <p>Tu carrito está vacío.<br>Agrega tus productos favoritos.</p>
       </div>
     `;
@@ -528,6 +528,8 @@ function sendCartToWhatsApp() {
     }
   }
   message += `Estoy en: ${city}\n\n¿Me confirmas disponibilidad, precio final y forma de envío?`;
+  const ref = window.referralCode?.();
+  if (ref) message += `\n\nMe invitó una amiga con el código: ${ref}`;
 
   window.trackEvent?.("whatsapp/pedido-carrito", "Pedido enviado por WhatsApp");
   window.open(
