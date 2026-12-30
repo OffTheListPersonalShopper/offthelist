@@ -62,6 +62,8 @@
     <script type="application/ld+json">
     {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "¿Cómo puedo pagar?", "acceptedAnswer": {"@type": "Answer", "text": "Por transferencia a Bancolombia o con tarjeta de crédito o débito (datáfono)."}}, {"@type": "Question", "name": "¿Tengo que pagar todo al hacer el pedido?", "acceptedAnswer": {"@type": "Answer", "text": "En los pedidos por encargo pagas el 50% al hacer el pedido y el otro 50% al recibirlo. Si el producto ya está en Colombia (entrega inmediata), pagas al recibirlo. Si vives en otra ciudad, el pago se hace antes del envío."}}, {"@type": "Question", "name": "¿Cuánto se demora un pedido por encargo?", "acceptedAnswer": {"@type": "Answer", "text": "Entre 8 y 12 días hábiles desde que se hace la compra en Estados Unidos. Cuando tenemos agenda abierta, las compras se hacen al cierre de la agenda y desde ese momento empiezan a contar los días de envío."}}, {"@type": "Question", "name": "¿Hacen envíos a toda Colombia?", "acceptedAnswer": {"@type": "Answer", "text": "Sí, enviamos a toda Colombia. El costo del envío lo asume quien recibe el pedido. En Medellín y el área metropolitana el domicilio cuesta alrededor de $15.000."}}, {"@type": "Question", "name": "¿Qué pasa cuando llega mi pedido?", "acceptedAnswer": {"@type": "Answer", "text": "Te avisamos y tienes 3 a 4 días hábiles para recogerlo. También te lo podemos llevar a domicilio o enviártelo a tu ciudad."}}, {"@type": "Question", "name": "¿Aceptan cambios o devoluciones?", "acceptedAnswer": {"@type": "Answer", "text": "No hacemos devoluciones, porque cada pedido se compra especialmente para ti. Por eso, antes de comprar te asesoramos y confirmamos contigo el producto, la talla y la dirección de entrega."}}]}
     </script>
+    <link rel="preload" as="image" type="image/webp" href="multimedia/portada/angel.webp" fetchpriority="high" />
+    <link rel="stylesheet" href="portada.css?v=11cfe8cd" />
   </head>
 
   <body>
@@ -109,37 +111,72 @@
     </header>
 
     <main>
-      <section class="hero">
-        <div class="container">
-          <p class="sweet-mark">Off <span>the List</span></p>
-          <p class="slogan">Tu lista de deseos, entregada.</p>
-          <p class="tagline">Personal Shopper · Estados Unidos</p>
-
-          <h1>
-            Tu estilo favorito,<br />original y a un mensaje de distancia.
-          </h1>
-
-          <p class="lead">
-            Encontramos para ti prendas, calzado, accesorios y productos de
-            belleza 100% originales en Estados Unidos.
-          </p>
-
-          <div class="hero-actions">
-            <a href="#catalogo" class="btn btn-primary">Ver catálogo</a>
-            <a
-              class="btn btn-outline"
-              href="https://api.whatsapp.com/send?phone=16465381517"
-              target="_blank"
-            >
-              Escríbenos
-            </a>
-          </div>
-
-          <div class="hero-badge">
-            <div class="hero-badge-glow"></div>
-            <div class="hero-badge-ring">
-              <img src="multimedia/marca/logo-circulo.webp" alt="Off the List" width="600" height="600" fetchpriority="high" />
+      <section class="portada" id="portada" aria-roledescription="carrusel" aria-label="Lo que puedes pedir">
+        <div class="pt-escena">
+          <article class="pt-slide" data-cat="Promociones" data-id="angel-cake-and-cream" style="--fondo:#d8b788">
+            <p class="pt-palabra pt-capa" data-f=".4" style="--t:360;--movil:33cqw" aria-hidden="true">Promos</p>
+            <i class="pt-sombra pt-capa" data-f=".3"></i>
+            <div class="pt-capa" data-f=".15"><img class="pt-heroe" style="--h:590" src="multimedia/portada/angel.webp" width="536" height="749" alt="Crema y splash Angel Cake &amp; Cream de Victoria's Secret" fetchpriority="high" /></div>
+            <div class="pt-capa pt-piezas" data-f=".55">
+              <img style="--x:96;--y:70;--h:290;--r:-9deg" data-src="multimedia/portada/sun-crema.webp" alt="" />
+              <img style="--x:1010;--y:60;--h:240;--r:10deg" data-src="multimedia/portada/beach-splash.webp" alt="" />
             </div>
+            <div class="pt-capa pt-piezas pt-lejos" data-f=".75">
+              <img style="--x:1235;--y:-60;--h:470;--r:14deg" data-src="multimedia/portada/beach-crema.webp" alt="" />
+            </div>
+          </article>
+          <article class="pt-slide" data-cat="Perfumes" data-id="yara-lattafa" style="--fondo:#e2b7bc" hidden>
+            <p class="pt-palabra pt-capa" data-f=".4" style="--t:318" aria-hidden="true">Perfumes</p>
+            <i class="pt-sombra pt-capa" data-f=".3"></i>
+            <div class="pt-capa" data-f=".15"><img class="pt-heroe" style="--h:610" data-src="multimedia/portada/yara.webp" alt="Perfume Yara de Lattafa" /></div>
+            <div class="pt-capa pt-piezas" data-f=".55">
+              <img style="--x:84;--y:76;--h:260;--r:-10deg" data-src="multimedia/portada/planets.webp" alt="" />
+              <img style="--x:985;--y:78;--h:220;--r:7deg" data-src="multimedia/portada/odyssey.webp" alt="" />
+            </div>
+          </article>
+          <article class="pt-slide" data-cat="Vitaminas" data-id="natures-bounty-hair-skin-nails" style="--fondo:#b9c39f" hidden>
+            <p class="pt-palabra pt-capa" data-f=".4" style="--t:322" aria-hidden="true">Vitaminas</p>
+            <i class="pt-sombra pt-capa" data-f=".3"></i>
+            <div class="pt-capa" data-f=".15"><img class="pt-heroe" style="--h:600" data-src="multimedia/portada/gummies.webp" alt="Gomitas Hair, Skin &amp; Nails de Nature's Bounty" /></div>
+            <div class="pt-capa pt-piezas" data-f=".55">
+              <img style="--x:84;--y:76;--h:250;--r:-11deg" data-src="multimedia/portada/biotin.webp" alt="" />
+              <img style="--x:1010;--y:70;--h:240;--r:9deg" data-src="multimedia/portada/vite.webp" alt="" />
+            </div>
+            <div class="pt-capa pt-piezas pt-lejos" data-f=".75">
+              <img style="--x:1270;--y:-40;--h:400;--r:14deg" data-src="multimedia/portada/colageno.webp" alt="" />
+            </div>
+          </article>
+          <article class="pt-slide" data-cat="Entrega inmediata" data-id="pink-vanilla-such-a-softie-body-scrub" style="--fondo:#d3a48f" hidden>
+            <p class="pt-palabra pt-capa" data-f=".4" style="--t:290" aria-hidden="true">Inmediata</p>
+            <i class="pt-sombra pt-capa" data-f=".3" style="--a:450"></i>
+            <div class="pt-capa" data-f=".15"><img class="pt-heroe" style="--h:335" data-src="multimedia/portada/vanilla.webp" alt="Exfoliante corporal Vanilla de PINK" /></div>
+            <div class="pt-capa pt-piezas" data-f=".55">
+              <img style="--x:60;--y:60;--h:250;--r:-10deg" data-src="multimedia/portada/vaseline.webp" alt="" />
+              <img style="--x:1015;--y:78;--h:190;--r:9deg" data-src="multimedia/portada/pine.webp" alt="" />
+            </div>
+          </article>
+        </div>
+
+        <div class="pt-tabs" role="group" aria-label="Elegir categoría"></div>
+
+        <div class="pt-texto">
+          <h1>Tu lista de deseos, <em>entregada.</em></h1>
+          <p>Compramos por ti en Estados Unidos, 100% original, y lo traemos a Colombia.</p>
+          <div class="pt-acciones">
+            <a href="#catalogo" class="pt-btn">Ver catálogo</a>
+            <a class="pt-link" href="https://api.whatsapp.com/send?phone=16465381517" target="_blank" rel="noopener">Escríbenos</a>
+          </div>
+        </div>
+
+        <div class="pt-ficha">
+          <a class="pt-producto" href="p/angel-cake-and-cream.html">
+            <span class="pt-nombre">Angel Cake &amp; Cream</span>
+            <span class="pt-precio"></span>
+          </a>
+          <div class="pt-controles">
+            <button type="button" data-ir="-1" aria-label="Categoría anterior"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M24 14H4M12 6l-8 8 8 8" /></svg></button>
+            <button type="button" data-pausa aria-label="Pausar"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="i-pausa" d="M10 7v14M18 7v14" /><path class="i-play" d="M10 6l11 8-11 8z" /></svg></button>
+            <button type="button" data-ir="1" aria-label="Categoría siguiente"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M4 14h20M16 6l8 8-8 8" /></svg></button>
           </div>
         </div>
       </section>
@@ -882,8 +919,9 @@
       </div>
     </footer>
 
+    <script src="portada.js?v=4595b211"></script>
     <script src="image-manifest.js?v=ba82aecb"></script>
-    <script src="products.js?v=f1c6107b"></script>
+    <script src="products.js?v=7f81b120"></script>
     <script src="cart.js?v=d52967af"></script>
     <script src="favoritos.js?v=11bf14b5"></script>
     <script src="cookies.js?v=7a04893e"></script>
