@@ -19,6 +19,10 @@
   position: absolute;
   inset: 0;
 }
+/* El barrido se queda dentro de la escena y no tapa el texto. */
+.pt-escena {
+  isolation: isolate;
+}
 .pt-slide {
   --u: min(100cqw / 1440, 100cqh / 780);
   background: var(--fondo);
