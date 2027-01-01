@@ -789,7 +789,7 @@ h4 {
 
 .product-count {
   max-width: 650px;
-  margin: -14px auto 20px;
+  margin: 12px auto 18px;
   color: var(--ink-soft);
   font-size: 0.78rem;
   letter-spacing: 0.04em;
@@ -1050,12 +1050,12 @@ h4 {
   width: min(410px, 92vw);
   height: 100dvh;
   background: var(--cream);
-  box-shadow: -18px 0 36px rgba(58, 42, 27, 0.22);
   transform: translateX(105%);
   transition: transform 0.28s;
 }
 
 .cart-drawer.open {
+  box-shadow: -18px 0 36px rgba(58, 42, 27, 0.22);
   transform: translateX(0);
 }
 .cart-head,
@@ -2424,7 +2424,7 @@ h3 {
     font-size: 0.7rem;
   }
   .product-count {
-    margin: -8px auto 14px;
+    margin: 10px auto 14px;
   }
 
   /* Productos: 2 por fila */
@@ -2920,25 +2920,6 @@ h3 {
   }
 }
 
-/* ---------- Portada: productos más arriba ---------- */
-@media (max-width: 900px) {
-  main:has(> .hero) {
-    display: flex;
-    flex-direction: column;
-  }
-  main > .hero { order: 1; }
-  main > .categories { order: 2; }
-  main > .highlights { order: 3; }
-  main > .recently-viewed { order: 3; }
-  main > .trust-section:not(.how-to) { order: 4; }
-  main > .how-to { order: 5; }
-  main > .testimonials { order: 6; }
-  main > .faq { order: 6; }
-  main > .social { order: 6; }
-  main > .brands-section { order: 7; }
-  main > .promotions { order: 8; }
-  main > .info-strip { order: 9; }
-}
 @media (max-width: 560px) {
   .hero {
     padding: 34px 0 28px;
@@ -4278,4 +4259,184 @@ main > .info-strip,
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+
+/* ============================================================
+   REVISIÓN DE DISEÑO (enero 2027)
+   ============================================================ */
+
+/* Números a la misma altura: los precios se leen mejor */
+body {
+  font-variant-numeric: lining-nums;
+}
+
+/* Textos pequeños sobre los títulos: frase normal, sin mayúsculas */
+.eyebrow {
+  margin-bottom: 4px;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.bag-icon {
+  display: block;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linejoin: round;
+}
+
+.main-nav a {
+  white-space: nowrap;
+}
+
+/* Categorías con la foto de un producto de verdad */
+.cat-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0 20px 20px;
+}
+.cat-foto {
+  width: calc(100% + 40px);
+  max-width: none;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  margin: 0 -20px 16px;
+  padding: 12px;
+  background: #fff;
+  object-fit: contain;
+}
+.cat-foto.is-foto {
+  padding: 0;
+  object-fit: cover;
+}
+.cat-card.disabled-link {
+  justify-content: flex-end;
+  background: var(--blush-soft);
+  box-shadow: none;
+}
+.cat-card > span {
+  margin-top: auto;
+  padding-top: 14px;
+}
+.site-search-status {
+  margin-bottom: 12px;
+}
+.site-search-status:empty {
+  min-height: 0;
+}
+
+/* Beneficios: texto directo, sin cajas */
+.trust-section:not(.how-to) .trust-card {
+  display: block;
+  border: 0;
+  border-top: 1px solid var(--rose);
+  border-radius: 0;
+  background: none;
+  padding: 18px 0 0;
+  box-shadow: none;
+  text-align: left;
+}
+
+/* Una sola presentación: texto, no selector */
+.size-single {
+  margin: 0 0 12px;
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.promo-card a.promo-link:not(.btn) {
+  display: inline;
+  min-height: 0;
+}
+.faq-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 20px;
+}
+
+@media (min-width: 901px) {
+  .page-hero {
+    padding-top: 40px;
+  }
+  .page-hero h1 {
+    margin-bottom: 8px;
+  }
+}
+
+@media (max-width: 560px) {
+  .cat-card {
+    align-items: center;
+    flex-direction: row;
+    min-height: 72px;
+    padding: 8px 12px 8px 8px;
+  }
+  .cat-card.disabled-link {
+    justify-content: flex-start;
+    padding-left: 16px;
+  }
+  .cat-foto,
+  .cat-foto.is-foto {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    margin: 0;
+    border-radius: 14px;
+    padding: 2px;
+    aspect-ratio: auto;
+  }
+  .cat-foto.is-foto {
+    padding: 0;
+  }
+  .product-card .size-single {
+    margin-bottom: 6px;
+    font-size: 0.78rem;
+    font-weight: 400;
+  }
+}
+.cat-card.disabled-link h3 {
+  margin-top: auto;
+  padding-top: 20px;
+}
+.cat-card.disabled-link > span {
+  margin-top: 0;
+}
+@media (max-width: 560px) {
+  .cat-card.disabled-link {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+  }
+  .cat-card.disabled-link h3 {
+    margin: 0;
+    padding: 0;
+  }
+  .cat-card.disabled-link > span {
+    display: block;
+    padding: 0;
+    font-size: 0.8rem;
+    font-weight: 400;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+.promo-grid {
+  align-items: start;
+}
+@media (min-width: 901px) and (max-width: 999px) {
+  .main-nav a {
+    white-space: normal;
+  }
+}
+/* La zona táctil ampliada del corazón sobraba en la ficha y ensanchaba la página */
+.pdp-wish::before,
+.pdp-wish::after {
+  content: none;
 }

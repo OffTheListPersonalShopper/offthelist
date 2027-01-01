@@ -12,9 +12,9 @@
 const ANUNCIO_ACTIVO = true;
 
 const MENSAJES = [
-  "✈️ Agenda abierta · Haz tu pedido por encargo desde Estados Unidos",
-  "🚚 Enviamos a toda Colombia",
-  "💳 Paga con Bancolombia o tarjeta · 50% al pedir y 50% al recibir",
+  "Agenda abierta · Haz tu pedido por encargo desde Estados Unidos",
+  "Enviamos a toda Colombia",
+  "Paga con Bancolombia o tarjeta · 50% al pedir y 50% al recibir",
 ];
 
 (function () {

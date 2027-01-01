@@ -71,7 +71,7 @@
         setConsent("accepted");
         hideBanner(banner);
         if (typeof showSgToast === "function") {
-          showSgToast("Preferencias de cookies guardadas ✅");
+          showSgToast("Preferencias de cookies guardadas");
         }
       });
 

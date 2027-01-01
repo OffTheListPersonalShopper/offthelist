@@ -66,6 +66,26 @@ let lastListKey = "";
 const RECENT_KEY = "otl_recent";
 let FIRST_SEEN = {};
 const NEW_DAYS = 7;
+// Texto del selector: "talla" solo cuando de verdad son tallas.
+function sizePrompt(product) {
+  if (product.hasSizePricing) return "Selecciona una opción";
+  const clothing = product.sizes.some((size) => /^(US\s?\d|XXS|XS|S|M|L|XL|XXL)/.test(size) && !/\d\s?(ml|oz|g)\b/i.test(size));
+  return clothing ? "Selecciona talla" : "Selecciona presentación";
+}
+
+// Con una sola presentación no hay nada que elegir: se muestra como
+// texto y queda puesta para el carrito.
+function singleSize(product, attributes) {
+  const size = escapeHtml(product.sizes[0]);
+  return `<p class="size-single">${size}</p><input type="hidden" ${attributes} value="${size}">`;
+}
+
+// Falta elegir talla: lo decimos y llevamos a la clienta al selector.
+function askForSize(product, select) {
+  showSgToast(`${sizePrompt(product)} para agregarlo`);
+  select.focus();
+}
+
 const SIZE_GUIDE_LINK =
   '<button type="button" class="size-guide-link" onclick="openSizeGuide()">¿Cuál es mi talla?</button>';
 
@@ -741,7 +761,7 @@ function renderSiteSearch() {
   status.innerHTML = matches.length
     ? `${matches.length === 1 ? "1 producto encontrado" : `${matches.length} productos encontrados`}${matches.length > 12 ? " (mostrando 12)" : ""}`
     : `No lo tenemos en el catálogo, pero lo podemos conseguir.
-       <a href="encargos.html?q=${encodeURIComponent(term)}">Pídelo por encargo →</a>`;
+       <a href="encargos.html?q=${encodeURIComponent(term)}">Pídelo por encargo</a>`;
 }
 
 function setupSiteSearch() {
@@ -868,11 +888,11 @@ function renderProducts() {
         ? `<img src="${escapeHtml(product.img)}"${cardSrcset(product.img)} alt="${name}" ${index < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`
         : `<span class="initial">${name.charAt(0)}</span>`;
 
-      const sizePlaceholder = product.hasSizePricing
-        ? "Selecciona una opción"
-        : "Selecciona talla";
+      const sizePlaceholder = sizePrompt(product);
 
-      const sizeSelect = product.sizes.length
+      const sizeSelect = product.sizes.length === 1
+        ? singleSize(product, `data-size-for="${id}"`)
+        : product.sizes.length
         ? `
           <select
             class="size-select"
@@ -1043,7 +1063,7 @@ function addProductFromCard(id) {
   if (
     compactProduct &&
     isCompactCatalog() &&
-    (compactProduct.sizes.length || compactProduct.variants.length > 1)
+    (compactProduct.sizes.length > 1 || compactProduct.variants.length > 1)
   ) {
     openProductModal(id);
     return;
@@ -1056,11 +1076,7 @@ function addProductFromCard(id) {
   const size = sizeElement ? sizeElement.value : "";
 
   if (sizeElement && !size) {
-    alert(
-      PRODUCT_INDEX[id]?.hasSizePricing
-        ? "Por favor selecciona una opción."
-        : "Por favor selecciona una talla.",
-    );
+    askForSize(PRODUCT_INDEX[id], sizeElement);
     return;
   }
 
@@ -1287,7 +1303,7 @@ async function shareProduct(id) {
   if (navigator.clipboard && navigator.clipboard.writeText) {
     try {
       await navigator.clipboard.writeText(url);
-      showSgToast("Enlace copiado ✅");
+      showSgToast("Enlace copiado");
       return;
     } catch (error) {
       // Sigue al fallback de abajo.
@@ -1407,10 +1423,10 @@ function openProductModal(id) {
     if (product.gallery.length > 1) showModalMainImage(product.variants[0].img);
   }
 
-  if (product.sizes.length) {
-    const sizePlaceholder = product.hasSizePricing
-      ? "Selecciona una opción"
-      : "Selecciona talla";
+  if (product.sizes.length === 1) {
+    sizeWrap.innerHTML = singleSize(product, 'id="sgModalSizeSelect"');
+  } else if (product.sizes.length) {
+    const sizePlaceholder = sizePrompt(product);
 
     sizeWrap.innerHTML = `
       <select
@@ -1587,11 +1603,7 @@ function addProductFromModal(id) {
   const product = PRODUCT_INDEX[id];
 
   if (sizeSelect && !size) {
-    alert(
-      product && product.hasSizePricing
-        ? "Por favor selecciona una opción."
-        : "Por favor selecciona una talla.",
-    );
+    askForSize(product, sizeSelect);
     return;
   }
 
@@ -1870,7 +1882,7 @@ function agendaMessage() {
   const hours = Math.floor((ms % 86400000) / 3600000);
   const minutes = Math.floor((ms % 3600000) / 60000);
   const left = days > 0 ? `${days} ${days === 1 ? "día" : "días"} y ${hours} h` : hours > 0 ? `${hours} h y ${minutes} min` : `${minutes} min`;
-  return `⏳ ${String(SHEET_AGENDA.name || "Agenda abierta").trim()} · cierra en ${left}`;
+  return `${String(SHEET_AGENDA.name || "Agenda abierta").trim()} · cierra en ${left}`;
 }
 function updateAnnouncements() {
   const countdown = agendaMessage();

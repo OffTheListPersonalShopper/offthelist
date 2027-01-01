@@ -35,7 +35,7 @@
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="preload" href="fuentes/cormorant-garamond-normal-latin-3.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="fuentes/jost-normal-latin-5.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="styles.css?v=91c111e7" />
+    <link rel="stylesheet" href="styles.css?v=d883cf6f" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -67,7 +67,7 @@
   </head>
 
   <body>
-    <script src="anuncio.js?v=a5766cd2"></script>
+    <script src="anuncio.js?v=fccecf29"></script>
     <header class="site-header">
       <div class="header-accent"></div>
       <div class="nav-wrap">
@@ -88,7 +88,7 @@
             onclick="
               event.preventDefault();
               showSgToast(
-                'Muy pronto vamos a tener esta sección disponible 🕒',
+                'Muy pronto vamos a tener esta sección disponible',
               );
             "
             >Ropa <span class="soon-tag">Pronto</span></a
@@ -105,7 +105,7 @@
         </nav>
 
         <button class="icon-btn" data-cart-toggle aria-label="Ver carrito">
-          🛍️ <span class="cart-count">0</span>
+          <svg class="bag-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg> <span class="cart-count">0</span>
         </button>
       </div>
     </header>
@@ -190,10 +190,263 @@
         </div>
       </section>
 
+      <section class="categories" id="catalogo">
+        <div class="container">
+          <div class="section-head">
+            <h2>Explora el catálogo</h2>
+          </div>
+
+          <form class="site-search" role="search" onsubmit="event.preventDefault()">
+            <input
+              id="siteSearch"
+              type="search"
+              placeholder="Busca un producto o marca: Stanley, vitamina C, perfume..."
+              aria-label="Buscar en todo el catálogo"
+              autocomplete="off"
+            />
+          </form>
+          <p class="site-search-status" id="siteSearchStatus" aria-live="polite"></p>
+          <div class="site-search-results highlight-grid" id="siteSearchResults" hidden></div>
+
+          <div class="cat-grid">
+            <a
+              href="#"
+              class="cat-card disabled-link"
+              onclick="
+                event.preventDefault();
+                showSgToast(
+                  'Muy pronto vamos a tener esta sección disponible',
+                );
+              "
+            >
+                <h3>Ropa</h3>
+              <p>Prendas originales para cada estilo y ocasión.</p>
+              <span>Próximamente</span>
+            </a>
+
+            <a class="cat-card" href="calzado.html">
+              <img class="cat-foto is-foto" src="multimedia/calzado/guess-tenis-logo-beige-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" />
+              <h3>Calzado</h3>
+              <p>Sneakers, sandalias y estilos originales.</p>
+              <span>Ver productos</span>
+            </a>
+
+            <a class="cat-card" href="accesorios.html">
+              <img class="cat-foto is-foto" src="multimedia/entrega_inmediata/vaso-termico-stanley-30oz-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" />
+              <h3>Accesorios</h3>
+              <p>Detalles originales para completar tu look.</p>
+              <span>Ver productos</span>
+            </a>
+
+            <a class="cat-card" href="belleza.html">
+              <img class="cat-foto is-foto" src="multimedia/belleza/eos-shea-better-24h-moisture-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" />
+              <h3>Belleza</h3>
+              <p>Tus favoritos de belleza desde Estados Unidos.</p>
+              <span>Ver productos</span>
+            </a>
+
+            <a class="cat-card" href="perfumes.html">
+              <img class="cat-foto" src="multimedia/perfumes/odyssey-mandarin-sky-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" />
+              <h3>Perfumes</h3>
+              <p>Fragancias originales para cada ocasión.</p>
+              <span>Ver productos</span>
+            </a>
+
+            <a class="cat-card" href="vitaminas.html">
+              <img class="cat-foto" src="multimedia/vitaminas/natures-bounty-hair-skin-nails-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" />
+              <h3>Vitaminas</h3>
+              <p>Suplementos y vitaminas originales de Estados Unidos.</p>
+              <span>Ver productos</span>
+            </a>
+
+            <a class="cat-card" href="promociones.html">
+              <img class="cat-foto" src="multimedia/promociones/angel-cake-and-cream-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" />
+              <h3>Promociones</h3>
+              <p>Ofertas y descuentos por tiempo limitado.</p>
+              <span>Ver productos</span>
+            </a>
+
+            <a class="cat-card" href="entrega-inmediata.html">
+              <img class="cat-foto" src="multimedia/entrega_inmediata/vaseline-sunlit-glow-480.webp" alt="" width="480" height="480" loading="lazy" decoding="async" />
+              <h3>Entrega Inmediata</h3>
+              <p>
+                Productos disponibles ya, sin esperar pedido a Estados Unidos.
+              </p>
+              <span>Ver productos</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="highlights" aria-labelledby="highlightsTitle">
+        <div class="container">
+          <div class="section-head">
+            <p class="eyebrow">Ya están en Colombia</p>
+            <h2 id="highlightsTitle">Listos para entregar</h2>
+          </div>
+          <div class="highlight-track" id="homeHighlights"></div>
+          <p class="highlight-more">
+            <a href="entrega-inmediata.html" class="btn btn-outline">Ver toda la entrega inmediata</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="trust-section">
+        <div class="container">
+          <div class="section-head">
+            <h2>Un servicio hecho para ti</h2>
+          </div>
+
+          <div class="trust-grid" tabindex="0" role="region" aria-label="Por qué comprar con nosotras">
+            <article class="trust-card">
+              <h3>100% original</h3>
+              <p>
+                Productos auténticos comprados directamente en Estados Unidos.
+              </p>
+            </article>
+
+            <article class="trust-card">
+              <h3>Atención personal</h3>
+              <p>
+                Te ayudamos a encontrar los artículos que realmente quieres.
+              </p>
+            </article>
+
+            <article class="trust-card">
+              <h3>Tendencias</h3>
+              <p>Belleza, perfumes y accesorios lindos para tus mejores looks.</p>
+            </article>
+
+            <article class="trust-card">
+              <h3>Compra segura</h3>
+              <p>Confirmamos disponibilidad, precio y envío por WhatsApp.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="trust-section how-to" id="como-pedir" aria-labelledby="howToTitle">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="howToTitle">¿Cómo pedir?</h2>
+          </div>
+
+          <ol class="trust-grid how-to-steps" tabindex="0" aria-label="Pasos para pedir">
+            <li class="trust-card">
+              <span aria-hidden="true">1</span>
+              <h3>Elige tus productos</h3>
+              <p>
+                Busca en el <a href="#catalogo">catálogo</a> y agrega al
+                carrito lo que te guste.
+              </p>
+            </li>
+            <li class="trust-card">
+              <span aria-hidden="true">2</span>
+              <h3>Envía tu pedido</h3>
+              <p>
+                Desde el carrito, con un toque nos llega tu lista completa
+                por WhatsApp.
+              </p>
+            </li>
+            <li class="trust-card">
+              <span aria-hidden="true">3</span>
+              <h3>Confirmamos contigo</h3>
+              <p>
+                Te confirmamos disponibilidad, precio y envío antes de
+                comprar.
+              </p>
+            </li>
+            <li class="trust-card">
+              <span aria-hidden="true">✦</span>
+              <h3>¿No lo encuentras?</h3>
+              <p>
+                <a
+                  href="https://wa.me/16465381517?text=Hola%20Off%20the%20List%20%E2%9C%A8%20Estoy%20buscando%20un%20producto%3A%20"
+                  target="_blank"
+                  rel="noopener"
+                  >Escríbenos</a
+                >
+                con el nombre o una foto y lo buscamos por ti.
+              </p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="testimonials" id="testimonios" aria-labelledby="testimonialsTitle" hidden>
+        <div class="container">
+          <div class="section-head">
+            <h2 id="testimonialsTitle">Clientas felices</h2>
+          </div>
+          <div class="testimonial-list"></div>
+        </div>
+      </section>
+
+      <section class="faq" id="preguntas-frecuentes" aria-labelledby="faqTitle">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="faqTitle">Preguntas frecuentes</h2>
+          </div>
+          <div class="faq-list">
+            <details>
+              <summary>¿Cómo puedo pagar?</summary>
+              <div class="faq-answer"><p>Por transferencia a <strong>Bancolombia</strong> o con <strong>tarjeta de crédito o débito</strong> (datáfono).</p></div>
+            </details>
+            <details>
+              <summary>¿Tengo que pagar todo al hacer el pedido?</summary>
+              <div class="faq-answer"><p>En los pedidos por encargo pagas el <strong>50% al hacer el pedido</strong> y el otro <strong>50% al recibirlo</strong>. Si el producto ya está en Colombia (entrega inmediata), pagas al recibirlo. Si vives en otra ciudad, el pago se hace antes del envío.</p></div>
+            </details>
+            <details>
+              <summary>¿Cuánto se demora un pedido por encargo?</summary>
+              <div class="faq-answer"><p>Entre <strong>8 y 12 días hábiles</strong> desde que se hace la compra en Estados Unidos. Cuando tenemos <strong>agenda abierta</strong>, las compras se hacen al cierre de la agenda y desde ese momento empiezan a contar los días de envío.</p></div>
+            </details>
+            <details>
+              <summary>¿Hacen envíos a toda Colombia?</summary>
+              <div class="faq-answer"><p>Sí, enviamos a <strong>toda Colombia</strong>. El costo del envío lo asume quien recibe el pedido. En Medellín y el área metropolitana el domicilio cuesta alrededor de $15.000.</p></div>
+            </details>
+            <details>
+              <summary>¿Qué pasa cuando llega mi pedido?</summary>
+              <div class="faq-answer"><p>Te avisamos y tienes <strong>3 a 4 días hábiles</strong> para recogerlo. También te lo podemos llevar a domicilio o enviártelo a tu ciudad.</p></div>
+            </details>
+            <details>
+              <summary>¿Aceptan cambios o devoluciones?</summary>
+              <div class="faq-answer"><p>No hacemos devoluciones, porque cada pedido se compra especialmente para ti. Por eso, antes de comprar te asesoramos y confirmamos contigo el producto, la talla y la dirección de entrega.</p></div>
+            </details>
+          </div>
+          <p class="faq-more">
+            ¿Tienes otra pregunta?
+            <a href="https://wa.me/16465381517?text=Hola%20Off%20the%20List%20%E2%9C%A8%20Tengo%20una%20pregunta." target="_blank" rel="noopener">Escríbenos por WhatsApp</a>
+            <a href="https://wa.me/573222848040?text=Hola%20Off%20the%20List%20%E2%9C%A8%20Tengo%20una%20pregunta." target="_blank" rel="noopener">Línea de Colombia: +57 322 284 8040</a>
+          </p>
+        </div>
+      </section>
+
+      <section class="social" aria-labelledby="socialTitle">
+        <div class="container">
+          <div class="section-head">
+            <h2 id="socialTitle">Síguenos</h2>
+            <p>Mira los productos que llegan, las agendas abiertas y las entregas.</p>
+          </div>
+          <div class="social-links">
+            <a class="social-link" href="https://www.instagram.com/offthelist.us" target="_blank" rel="noopener">
+              <span class="social-name">Instagram</span>
+              <span class="social-handle">@offthelist.us</span>
+            </a>
+            <a class="social-link" href="https://www.tiktok.com/@offthelist.us" target="_blank" rel="noopener">
+              <span class="social-name">TikTok</span>
+              <span class="social-handle">@offthelist.us</span>
+            </a>
+            <a class="social-link" href="https://chat.whatsapp.com/DDuREfy2GuFCr1NuCn5FSW?mode=gi_t" target="_blank" rel="noopener">
+              <span class="social-name">Grupo de WhatsApp</span>
+              <span class="social-handle">Ofertas y agenda abierta</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section class="brands-section">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow">Marcas 100% originales</p>
             <h2>Las marcas que manejamos</h2>
           </div>
 
@@ -517,275 +770,9 @@
         </div>
       </section>
 
-      <section class="trust-section">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Compra con confianza</p>
-            <h2>Un servicio hecho para ti</h2>
-          </div>
-
-          <div class="trust-grid" tabindex="0" role="region" aria-label="Por qué comprar con nosotras">
-            <article class="trust-card">
-              <span>♡</span>
-              <h3>100% original</h3>
-              <p>
-                Productos auténticos comprados directamente en Estados Unidos.
-              </p>
-            </article>
-
-            <article class="trust-card">
-              <span>🛍️</span>
-              <h3>Atención personal</h3>
-              <p>
-                Te ayudamos a encontrar los artículos que realmente quieres.
-              </p>
-            </article>
-
-            <article class="trust-card">
-              <span>✦</span>
-              <h3>Tendencias</h3>
-              <p>Belleza, perfumes y accesorios lindos para tus mejores looks.</p>
-            </article>
-
-            <article class="trust-card">
-              <span>✓</span>
-              <h3>Compra segura</h3>
-              <p>Confirmamos disponibilidad, precio y envío por WhatsApp.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="categories" id="catalogo">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">¿Qué buscas hoy?</p>
-            <h2>Explora el catálogo</h2>
-          </div>
-
-          <form class="site-search" role="search" onsubmit="event.preventDefault()">
-            <input
-              id="siteSearch"
-              type="search"
-              placeholder="Busca un producto o marca: Stanley, vitamina C, perfume..."
-              aria-label="Buscar en todo el catálogo"
-              autocomplete="off"
-            />
-          </form>
-          <p class="site-search-status" id="siteSearchStatus" aria-live="polite"></p>
-          <div class="site-search-results highlight-grid" id="siteSearchResults" hidden></div>
-
-          <div class="cat-grid">
-            <a
-              href="#"
-              class="cat-card disabled-link"
-              onclick="
-                event.preventDefault();
-                showSgToast(
-                  'Muy pronto vamos a tener esta sección disponible 🕒',
-                );
-              "
-            >
-              <div class="cat-icon">👗</div>
-              <h3>Ropa</h3>
-              <p>Prendas originales para cada estilo y ocasión.</p>
-              <span>Próximamente</span>
-            </a>
-
-            <a class="cat-card" href="calzado.html">
-              <div class="cat-icon">👟</div>
-              <h3>Calzado</h3>
-              <p>Sneakers, sandalias y estilos originales.</p>
-              <span>Ver productos →</span>
-            </a>
-
-            <a class="cat-card" href="accesorios.html">
-              <div class="cat-icon">👜</div>
-              <h3>Accesorios</h3>
-              <p>Detalles originales para completar tu look.</p>
-              <span>Ver productos →</span>
-            </a>
-
-            <a class="cat-card" href="belleza.html">
-              <div class="cat-icon">✨</div>
-              <h3>Belleza</h3>
-              <p>Tus favoritos de belleza desde Estados Unidos.</p>
-              <span>Ver productos →</span>
-            </a>
-
-            <a class="cat-card" href="perfumes.html">
-              <div class="cat-icon">🌸</div>
-              <h3>Perfumes</h3>
-              <p>Fragancias originales para cada ocasión.</p>
-              <span>Ver productos →</span>
-            </a>
-
-            <a class="cat-card" href="vitaminas.html">
-              <div class="cat-icon">💊</div>
-              <h3>Vitaminas</h3>
-              <p>Suplementos y vitaminas originales de Estados Unidos.</p>
-              <span>Ver productos →</span>
-            </a>
-
-            <a class="cat-card" href="promociones.html">
-              <div class="cat-icon">🏷️</div>
-              <h3>Promociones</h3>
-              <p>Ofertas y descuentos por tiempo limitado.</p>
-              <span>Ver productos →</span>
-            </a>
-
-            <a class="cat-card" href="entrega-inmediata.html">
-              <div class="cat-icon">⚡</div>
-              <h3>Entrega Inmediata</h3>
-              <p>
-                Productos disponibles ya, sin esperar pedido a Estados Unidos.
-              </p>
-              <span>Ver productos →</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section class="highlights" aria-labelledby="highlightsTitle">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Ya están en Colombia</p>
-            <h2 id="highlightsTitle">Listos para entregar</h2>
-          </div>
-          <div class="highlight-track" id="homeHighlights"></div>
-          <p class="highlight-more">
-            <a href="entrega-inmediata.html" class="btn btn-outline">Ver toda la entrega inmediata</a>
-          </p>
-        </div>
-      </section>
-
-      <section class="trust-section how-to" id="como-pedir" aria-labelledby="howToTitle">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Fácil y por WhatsApp</p>
-            <h2 id="howToTitle">¿Cómo pedir?</h2>
-          </div>
-
-          <ol class="trust-grid how-to-steps" tabindex="0" aria-label="Pasos para pedir">
-            <li class="trust-card">
-              <span aria-hidden="true">1</span>
-              <h3>Elige tus productos</h3>
-              <p>
-                Busca en el <a href="#catalogo">catálogo</a> y agrega al
-                carrito lo que te guste.
-              </p>
-            </li>
-            <li class="trust-card">
-              <span aria-hidden="true">2</span>
-              <h3>Envía tu pedido</h3>
-              <p>
-                Desde el carrito, con un toque nos llega tu lista completa
-                por WhatsApp.
-              </p>
-            </li>
-            <li class="trust-card">
-              <span aria-hidden="true">3</span>
-              <h3>Confirmamos contigo</h3>
-              <p>
-                Te confirmamos disponibilidad, precio y envío antes de
-                comprar.
-              </p>
-            </li>
-            <li class="trust-card">
-              <span aria-hidden="true">✦</span>
-              <h3>¿No lo encuentras?</h3>
-              <p>
-                <a
-                  href="https://wa.me/16465381517?text=Hola%20Off%20the%20List%20%E2%9C%A8%20Estoy%20buscando%20un%20producto%3A%20"
-                  target="_blank"
-                  rel="noopener"
-                  >Escríbenos</a
-                >
-                con el nombre o una foto y lo buscamos por ti.
-              </p>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <section class="testimonials" id="testimonios" aria-labelledby="testimonialsTitle" hidden>
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Lo que dicen nuestras clientas</p>
-            <h2 id="testimonialsTitle">Clientas felices</h2>
-          </div>
-          <div class="testimonial-list"></div>
-        </div>
-      </section>
-
-      <section class="faq" id="preguntas-frecuentes" aria-labelledby="faqTitle">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Resolvemos tus dudas</p>
-            <h2 id="faqTitle">Preguntas frecuentes</h2>
-          </div>
-          <div class="faq-list">
-            <details>
-              <summary>¿Cómo puedo pagar?</summary>
-              <div class="faq-answer"><p>Por transferencia a <strong>Bancolombia</strong> o con <strong>tarjeta de crédito o débito</strong> (datáfono).</p></div>
-            </details>
-            <details>
-              <summary>¿Tengo que pagar todo al hacer el pedido?</summary>
-              <div class="faq-answer"><p>En los pedidos por encargo pagas el <strong>50% al hacer el pedido</strong> y el otro <strong>50% al recibirlo</strong>. Si el producto ya está en Colombia (entrega inmediata), pagas al recibirlo. Si vives en otra ciudad, el pago se hace antes del envío.</p></div>
-            </details>
-            <details>
-              <summary>¿Cuánto se demora un pedido por encargo?</summary>
-              <div class="faq-answer"><p>Entre <strong>8 y 12 días hábiles</strong> desde que se hace la compra en Estados Unidos. Cuando tenemos <strong>agenda abierta</strong>, las compras se hacen al cierre de la agenda y desde ese momento empiezan a contar los días de envío.</p></div>
-            </details>
-            <details>
-              <summary>¿Hacen envíos a toda Colombia?</summary>
-              <div class="faq-answer"><p>Sí, enviamos a <strong>toda Colombia</strong>. El costo del envío lo asume quien recibe el pedido. En Medellín y el área metropolitana el domicilio cuesta alrededor de $15.000.</p></div>
-            </details>
-            <details>
-              <summary>¿Qué pasa cuando llega mi pedido?</summary>
-              <div class="faq-answer"><p>Te avisamos y tienes <strong>3 a 4 días hábiles</strong> para recogerlo. También te lo podemos llevar a domicilio o enviártelo a tu ciudad.</p></div>
-            </details>
-            <details>
-              <summary>¿Aceptan cambios o devoluciones?</summary>
-              <div class="faq-answer"><p>No hacemos devoluciones, porque cada pedido se compra especialmente para ti. Por eso, antes de comprar te asesoramos y confirmamos contigo el producto, la talla y la dirección de entrega.</p></div>
-            </details>
-          </div>
-          <p class="faq-more">
-            ¿Tienes otra pregunta?
-            <a href="https://wa.me/16465381517?text=Hola%20Off%20the%20List%20%E2%9C%A8%20Tengo%20una%20pregunta." target="_blank" rel="noopener">Escríbenos por WhatsApp →</a>
-            <a href="https://wa.me/573222848040?text=Hola%20Off%20the%20List%20%E2%9C%A8%20Tengo%20una%20pregunta." target="_blank" rel="noopener">Línea de Colombia: +57 322 284 8040 →</a>
-          </p>
-        </div>
-      </section>
-
-      <section class="social" aria-labelledby="socialTitle">
-        <div class="container">
-          <div class="section-head">
-            <p class="eyebrow">Novedades todos los días</p>
-            <h2 id="socialTitle">Síguenos</h2>
-            <p>Mira los productos que llegan, las agendas abiertas y las entregas.</p>
-          </div>
-          <div class="social-links">
-            <a class="social-link" href="https://www.instagram.com/offthelist.us" target="_blank" rel="noopener">
-              <span class="social-name">Instagram</span>
-              <span class="social-handle">@offthelist.us</span>
-            </a>
-            <a class="social-link" href="https://www.tiktok.com/@offthelist.us" target="_blank" rel="noopener">
-              <span class="social-name">TikTok</span>
-              <span class="social-handle">@offthelist.us</span>
-            </a>
-            <a class="social-link" href="https://chat.whatsapp.com/DDuREfy2GuFCr1NuCn5FSW?mode=gi_t" target="_blank" rel="noopener">
-              <span class="social-name">Grupo de WhatsApp</span>
-              <span class="social-handle">Ofertas y agenda abierta</span>
-            </a>
-          </div>
-        </div>
-      </section>
-
       <section class="promotions">
         <div class="container">
           <div class="section-head">
-            <p class="eyebrow">Ofertas especiales</p>
             <h2>Promociones Off the List</h2>
           </div>
 
@@ -807,18 +794,16 @@
             </article>
 
             <article class="promo-card">
-              <span class="promo-icon">✦</span>
               <h3>Nuevos ingresos</h3>
               <p>
                 Encuentra novedades, tendencias y productos recién
                 llegados.
               </p>
-              <a href="#catalogo">Ver catálogo →</a
+              <a href="#catalogo">Ver catálogo</a
               >
             </article>
 
             <article class="promo-card">
-              <span class="promo-icon">♡</span>
               <h3>Grupo de difusión</h3>
               <p>
                 Únete para enterarte primero de promociones, novedades y
@@ -828,34 +813,13 @@
                 href="https://chat.whatsapp.com/DDuREfy2GuFCr1NuCn5FSW?mode=gi_t"
                 target="_blank"
               >
-                Unirme al grupo →
+                Unirme al grupo
               </a>
             </article>
           </div>
         </div>
       </section>
 
-      <section class="info-strip">
-        <div class="container info-grid" tabindex="0" role="region" aria-label="Información de envíos y pagos">
-          <article class="info-item">
-            <span>Envíos</span>
-            <h3>De EE. UU. a Colombia</h3>
-            <p>Coordinamos tu compra por WhatsApp.</p>
-          </article>
-
-          <article class="info-item">
-            <span>Original</span>
-            <h3>Productos auténticos</h3>
-            <p>Productos seleccionados con confianza.</p>
-          </article>
-
-          <article class="info-item">
-            <span>Atención</span>
-            <h3>Compra personalizada</h3>
-            <p>Te ayudamos a conseguir lo que buscas.</p>
-          </article>
-        </div>
-      </section>
     </main>
 
     <footer class="site-footer">
@@ -884,7 +848,7 @@
             onclick="
               event.preventDefault();
               showSgToast(
-                'Muy pronto vamos a tener esta sección disponible 🕒',
+                'Muy pronto vamos a tener esta sección disponible',
               );
             "
             >Ropa <span class="soon-tag">Pronto</span></a
@@ -928,16 +892,16 @@
       </div>
 
       <div class="container footer-bottom">
-        © 2026 Off the List Personal Shopper.
+        © Off the List Personal Shopper.
       </div>
     </footer>
 
     <script src="portada.js?v=a0e71757"></script>
     <script src="image-manifest.js?v=ba82aecb"></script>
-    <script src="products.js?v=885cafce"></script>
+    <script src="products.js?v=57a09a31"></script>
     <script src="cart.js?v=d52967af"></script>
     <script src="favoritos.js?v=11bf14b5"></script>
-    <script src="cookies.js?v=7a04893e"></script>
+    <script src="cookies.js?v=74d40fef"></script>
     <script src="analytics.js?v=0d3e0c33"></script>
   </body>
 </html>

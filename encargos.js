@@ -239,7 +239,7 @@
     copyBtn.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(shareUrl);
-        window.showSgToast?.("Enlace copiado ✅");
+        window.showSgToast?.("Enlace copiado");
       } catch (error) {
         window.prompt("Copia tu enlace:", shareUrl);
       }
