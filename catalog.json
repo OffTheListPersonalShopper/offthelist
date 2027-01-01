@@ -528,6 +528,42 @@
    "variants": ""
   },
   {
+   "id": "promociones-myd7s79h",
+   "name": "Agenda abierta",
+   "desc": "2027-01-15",
+   "price": "",
+   "img": "",
+   "category": "agenda",
+   "stock": "si",
+   "sizes": "",
+   "active": "si",
+   "variants": ""
+  },
+  {
+   "id": "promociones-myd7sbct",
+   "name": "Clienta · Karl Lagerfeld y Guess",
+   "desc": "Súper, me encantaron. Tus compras seguras, súper recomendada.",
+   "price": "",
+   "img": "",
+   "category": "testimonio",
+   "stock": "si",
+   "sizes": "",
+   "active": "si",
+   "variants": ""
+  },
+  {
+   "id": "promociones-myd7sfts",
+   "name": "Clienta · Calvin Klein y Nike",
+   "desc": "Todo súper, nos encantó, muchas gracias.",
+   "price": "",
+   "img": "",
+   "category": "testimonio",
+   "stock": "si",
+   "sizes": "",
+   "active": "si",
+   "variants": ""
+  },
+  {
    "id": "acetaminophen-kirkland-extra-strength",
    "name": "Acetaminophen Kirkland Extra Strength",
    "desc": "Analgésico y reductor de la fiebre de 500 mg por capleta.",
