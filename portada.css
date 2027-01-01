@@ -359,3 +359,35 @@
     min-height: 480px;
   }
 }
+
+/* Nombre corto de la pestaña, solo en celular */
+.pt-corto {
+  display: none;
+}
+@media (max-width: 560px) {
+  .pt-largo {
+    display: none;
+  }
+  .pt-corto {
+    display: inline;
+  }
+  .pt-tabs {
+    gap: 6px;
+  }
+}
+@media (max-width: 350px) {
+  .pt-tabs {
+    padding: 0 12px;
+  }
+  .pt-tabs button {
+    font-size: 12.5px;
+  }
+}
+@media (min-width: 351px) and (max-width: 560px) {
+  .pt-tabs {
+    padding: 0 16px;
+  }
+  .pt-tabs button {
+    font-size: 13.5px;
+  }
+}

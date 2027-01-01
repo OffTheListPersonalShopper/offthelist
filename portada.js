@@ -18,7 +18,9 @@
   const botones = slides.map((slide, i) => {
     const b = document.createElement("button");
     b.type = "button";
-    b.textContent = slide.dataset.cat;
+    // En celular, "Entrega inmediata" se acorta para que quepan todas.
+    const { cat, corto } = slide.dataset;
+    b.innerHTML = corto ? `<span class="pt-largo">${cat}</span><span class="pt-corto">${corto}</span>` : cat;
     b.addEventListener("click", () => elegir(i, i > actual ? 1 : -1));
     tabs.append(b);
     return b;
