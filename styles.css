@@ -4271,3 +4271,11 @@ main > .info-strip,
   color: var(--ink-soft);
   font-size: 0.82rem;
 }
+
+/* Enlace al código de referidas dentro de la tarjeta de promociones */
+.promo-link {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

@@ -70,6 +70,8 @@ const SIZE_GUIDE_LINK =
   '<button type="button" class="size-guide-link" onclick="openSizeGuide()">¿Cuál es mi talla?</button>';
 
 
+const FILAS_ESPECIALES = ["anuncio", "testimonio", "agenda"];
+
 // Testimonios de clientas (filas del Sheet con categoría "testimonio").
 let SHEET_TESTIMONIALS = [];
 
@@ -366,6 +368,8 @@ function buildCatalog(products) {
   products.forEach((product) => {
     if (!product.id || !product.category) return;
     if (String(product.active).toLowerCase() === "no") return;
+    // Anuncios, testimonios y agenda no son productos: fuera de la búsqueda.
+    if (FILAS_ESPECIALES.includes(String(product.category).trim().toLowerCase())) return;
 
     addProduct(product);
   });
@@ -1870,8 +1874,12 @@ function agendaMessage() {
 }
 function updateAnnouncements() {
   const countdown = agendaMessage();
-  const list = countdown ? [countdown, ...SHEET_ANNOUNCEMENTS] : SHEET_ANNOUNCEMENTS;
-  window.setAnnouncements?.(list.length ? list : countdown ? [countdown] : []);
+  // Con fila de agenda, el primer mensaje fijo ("Agenda abierta…") sobra: lo
+  // reemplaza la cuenta regresiva y, al cerrar, no debe volver a aparecer.
+  const base = SHEET_ANNOUNCEMENTS.length || !SHEET_AGENDA || typeof MENSAJES === "undefined"
+    ? SHEET_ANNOUNCEMENTS
+    : MENSAJES.slice(1);
+  window.setAnnouncements?.(countdown ? [countdown, ...base] : base);
 }
 setInterval(() => {
   if (SHEET_AGENDA) updateAnnouncements();
